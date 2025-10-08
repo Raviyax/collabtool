@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "L3EP5wfgIeI=",
+  "success": true,
+  "projectFilePath": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj",
+  "expectedPackageFiles": [
+    "/home/raviyax/.nuget/packages/microsoft.aspnetcore.openapi/9.0.9/microsoft.aspnetcore.openapi.9.0.9.nupkg.sha512",
+    "/home/raviyax/.nuget/packages/microsoft.openapi/1.6.17/microsoft.openapi.1.6.17.nupkg.sha512",
+    "/home/raviyax/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.9/microsoft.aspnetcore.app.ref.9.0.9.nupkg.sha512"
+  ],
+  "logs": []
+}
