@@ -1,6 +1,6 @@
 # Team Collaboration Tool
 
-A full-stack training project to build a **Team Collaboration Tool** that helps teams collaborate, manage projects, track tasks, and host real-time meetings — all powered by modern web technologies and AWS cloud services.
+A full-stack training project to build a **Team Collaboration Tool** that helps teams collaborate, manage projects, track tasks, and host real-time meetings - all powered by modern web technologies and AWS cloud services.
 
 ## Features
 
