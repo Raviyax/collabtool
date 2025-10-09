@@ -80,11 +80,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/raviyax/projects/vitalhub/collaboration-tool/TaskService/TaskService.csproj",
+      "projectUniqueName": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj",
       "projectName": "TaskService",
-      "projectPath": "/home/raviyax/projects/vitalhub/collaboration-tool/TaskService/TaskService.csproj",
+      "projectPath": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj",
       "packagesPath": "/home/raviyax/.nuget/packages/",
-      "outputPath": "/home/raviyax/projects/vitalhub/collaboration-tool/TaskService/obj/",
+      "outputPath": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/raviyax/.nuget/NuGet/NuGet.Config"
