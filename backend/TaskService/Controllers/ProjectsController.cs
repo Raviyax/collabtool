@@ -23,10 +23,10 @@ namespace TaskService.Controllers
             return Ok(projects);
         }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Project>> GetProjectById(int id)
+        [HttpGet("{projectId}")]
+        public async Task<ActionResult<Project>> GetProjectById(string projectId)
         {
-            var project = await _projectService.GetProjectByIdAsync(id);
+            var project = await _projectService.GetProjectByIdAsync(projectId);
             if (project == null)
             {
                 return NotFound();
@@ -37,25 +37,24 @@ namespace TaskService.Controllers
         [HttpPost]
         public async Task<ActionResult<Project>> CreateProject([FromBody] ProjectCreateDto projectDto)
         {
-
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
             var createdProject = await _projectService.CreateProjectAsync(projectDto);
-            return CreatedAtAction(nameof(GetProjectById), new { id = createdProject.Id }, createdProject);
+            return CreatedAtAction(nameof(GetProjectById), new { projectId = createdProject.ProjectId }, createdProject);
         }
 
-        [HttpPut("{id}")]
-        public async Task<ActionResult<Project>> UpdateProject(int id, [FromBody] ProjectUpdateDto projectDto)
+        [HttpPut("{projectId}")]
+        public async Task<ActionResult<Project>> UpdateProject(string projectId, [FromBody] ProjectUpdateDto projectDto)
         {
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            var updatedProject = await _projectService.UpdateProjectAsync(id, projectDto);
+            var updatedProject = await _projectService.UpdateProjectAsync(projectId, projectDto);
             if (updatedProject == null)
             {
                 return NotFound();
@@ -64,10 +63,10 @@ namespace TaskService.Controllers
             return Ok(updatedProject);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteProject(int id)
+        [HttpDelete("{projectId}")]
+        public async Task<IActionResult> DeleteProject(string projectId)
         {
-            var success = await _projectService.DeleteProjectAsync(id);
+            var success = await _projectService.DeleteProjectAsync(projectId);
             if (!success)
             {
                 return NotFound();
