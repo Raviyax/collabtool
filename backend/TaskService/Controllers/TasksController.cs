@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskService.Models;
 using TaskService.Services;
-using TaskService.DTOs;
+using TaskService.Dtos;
 
 namespace TaskService.Controllers
 {
@@ -16,62 +16,48 @@ namespace TaskService.Controllers
             _taskService = taskService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Task>>> GetAllTasks()
+        [HttpGet("project/{projectId}")]
+        public async Task<ActionResult<IEnumerable<Models.Task>>> GetTasksByProject(string projectId)
         {
-            var tasks = await _taskService.GetAllTasksAsync();
+            var tasks = await _taskService.GetTasksByProjectAsync(projectId);
             return Ok(tasks);
         }
 
-        [HttpGet("{taskId}")]
-        public async Task<ActionResult<Task>> GetTaskById(string taskId)
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Models.Task>> GetTask(string id)
         {
-            var task = await _taskService.GetTaskByIdAsync(taskId);
-            if (task == null)
-            {
-                return NotFound();
-            }
+            var task = await _taskService.GetTaskAsync(id);
+            if (task == null) return NotFound();
             return Ok(task);
         }
 
         [HttpPost]
-        public async Task<ActionResult<Task>> CreateTask([FromBody] TaskCreateDto taskDto)
+        public async Task<ActionResult<Models.Task>> CreateTask(CreateTaskRequest request)
         {
-            if (!ModelState.IsValid)
+            var task = new Models.Task
             {
-                return BadRequest(ModelState);
-            }
+                ProjectId = request.ProjectId,
+                Title = request.Title,
+                Description = request.Description,
+                Assignee = request.Assignee
+            };
 
-            var createdTask = await _taskService.CreateTaskAsync(taskDto);
-            return CreatedAtAction(nameof(GetTaskById), new { taskId = createdTask.TaskId }, createdTask);
+            var createdTask = await _taskService.CreateTaskAsync(task);
+            return CreatedAtAction(nameof(GetTask), new { id = createdTask.TaskId }, createdTask);
         }
 
-        [HttpPut("{taskId}")]
-        public async Task<ActionResult<Task>> UpdateTask(string taskId, [FromBody] TaskUpdateDto taskDto)
+        [HttpPut("{id}")]
+        public async Task<ActionResult<Models.Task>> UpdateTask(string id, Models.Task task)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var updatedTask = await _taskService.UpdateTaskAsync(taskId, taskDto);
-            if (updatedTask == null)
-            {
-                return NotFound();
-            }
-
+            task.TaskId = id;
+            var updatedTask = await _taskService.UpdateTaskAsync(task);
             return Ok(updatedTask);
         }
 
-        [HttpDelete("{taskId}")]
-        public async Task<IActionResult> DeleteTask(string taskId)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTask(string id)
         {
-            var success = await _taskService.DeleteTaskAsync(taskId);
-            if (!success)
-            {
-                return NotFound();
-            }
-
+            await _taskService.DeleteTaskAsync(id);
             return NoContent();
         }
     }

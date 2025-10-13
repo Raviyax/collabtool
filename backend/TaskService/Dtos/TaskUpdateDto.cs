@@ -10,6 +10,6 @@ namespace TaskService.DTOs
 
         public string? Assignee { get; set; }
 
-        public TaskStatus? Status { get; set; }
+        public Models.TaskStatus? Status { get; set; }
     }
 }

@@ -1,18 +1,16 @@
 using TaskService.Models;
-using TaskService.DTOs;
+using TaskService.Dtos;
 
 namespace TaskService.Services
 {
     public interface IProjectService
     {
-        Task<IEnumerable<Project>> GetAllProjectsAsync();
-
-        Task<Project?> GetProjectByIdAsync(string projectId); 
-
-        Task<Project> CreateProjectAsync(ProjectCreateDto projectDto);
-
-        Task<Project?> UpdateProjectAsync(string projectId, ProjectUpdateDto projectDto);
-
-        Task<bool> DeleteProjectAsync(string projectId);
+        System.Threading.Tasks.Task<IEnumerable<Project>> GetProjectsByUserAsync(string userId);
+        System.Threading.Tasks.Task<Project?> GetProjectByIdAsync(string projectId);
+        System.Threading.Tasks.Task<Project> CreateProjectAsync(CreateProjectRequest request);
+        System.Threading.Tasks.Task<Project?> UpdateProjectAsync(string projectId, Project project);
+        System.Threading.Tasks.Task<Project?> AddMemberToProjectAsync(string projectId, string userId);
+        System.Threading.Tasks.Task<Project?> RemoveMemberFromProjectAsync(string projectId, string userId);
+        System.Threading.Tasks.Task<bool> DeleteProjectAsync(string projectId);
     }
 }

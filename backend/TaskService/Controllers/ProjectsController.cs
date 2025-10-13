@@ -1,77 +1,72 @@
 using Microsoft.AspNetCore.Mvc;
 using TaskService.Models;
 using TaskService.Services;
-using TaskService.DTOs;
+using TaskService.Dtos;
 
 namespace TaskService.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProjectController : ControllerBase
+    public class ProjectsController : ControllerBase
     {
         private readonly IProjectService _projectService;
 
-        public ProjectController(IProjectService projectService)
+        public ProjectsController(IProjectService projectService)
         {
             _projectService = projectService;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Project>>> GetAllProjects()
+        [HttpGet("user/{userId}")]
+        public async Task<ActionResult<IEnumerable<Project>>> GetProjectsByUser(string userId)
         {
-            var projects = await _projectService.GetAllProjectsAsync();
+            var projects = await _projectService.GetProjectsByUserAsync(userId);
             return Ok(projects);
         }
 
-        [HttpGet("{projectId}")]
-        public async Task<ActionResult<Project>> GetProjectById(string projectId)
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Project>> GetProject(string id)
         {
-            var project = await _projectService.GetProjectByIdAsync(projectId);
-            if (project == null)
-            {
-                return NotFound();
-            }
+            var project = await _projectService.GetProjectByIdAsync(id);
+            if (project == null) return NotFound();
             return Ok(project);
         }
 
         [HttpPost]
-        public async Task<ActionResult<Project>> CreateProject([FromBody] ProjectCreateDto projectDto)
+        public async Task<ActionResult<Project>> CreateProject(CreateProjectRequest request)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var createdProject = await _projectService.CreateProjectAsync(projectDto);
-            return CreatedAtAction(nameof(GetProjectById), new { projectId = createdProject.ProjectId }, createdProject);
+            var project = await _projectService.CreateProjectAsync(request);
+            return CreatedAtAction(nameof(GetProject), new { id = project.ProjectId }, project);
         }
 
-        [HttpPut("{projectId}")]
-        public async Task<ActionResult<Project>> UpdateProject(string projectId, [FromBody] ProjectUpdateDto projectDto)
+        [HttpPut("{id}")]
+        public async Task<ActionResult<Project>> UpdateProject(string id, Project project)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var updatedProject = await _projectService.UpdateProjectAsync(projectId, projectDto);
-            if (updatedProject == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(updatedProject);
+            var updated = await _projectService.UpdateProjectAsync(id, project);
+            if (updated == null) return NotFound();
+            return Ok(updated);
         }
 
-        [HttpDelete("{projectId}")]
-        public async Task<IActionResult> DeleteProject(string projectId)
+        [HttpPost("{id}/members")]
+        public async Task<ActionResult<Project>> AddMember(string id, AddMemberRequest request)
         {
-            var success = await _projectService.DeleteProjectAsync(projectId);
-            if (!success)
-            {
-                return NotFound();
-            }
+            var project = await _projectService.AddMemberToProjectAsync(id, request.UserId);
+            if (project == null) return NotFound();
+            return Ok(project);
+        }
 
+        [HttpDelete("{id}/members/{userId}")]
+        public async Task<ActionResult<Project>> RemoveMember(string id, string userId)
+        {
+            var project = await _projectService.RemoveMemberFromProjectAsync(id, userId);
+            if (project == null) return NotFound();
+            return Ok(project);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteProject(string id)
+        {
+            var deleted = await _projectService.DeleteProjectAsync(id);
+            if (!deleted) return NotFound();
             return NoContent();
         }
     }

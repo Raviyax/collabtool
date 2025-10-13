@@ -1,25 +1,27 @@
-//using Amazon.DynamoDBv2.DataModel;
+using Amazon.DynamoDBv2.DataModel;
 
 namespace TaskService.Models
-
 {
-    // [DynamoDBTable("Tasks")] // Uncomment this when you have a DynamoDB table named "Tasks"
+    [DynamoDBTable("Tasks")]
     public class Task
     {
-        // [DynamoDBHashKey] // Primary key in DynamoDB
-        public string TaskId { get; set; } = Guid.NewGuid().ToString(); 
+        [DynamoDBHashKey]
+        public string TaskId { get; set; } = Guid.NewGuid().ToString();
 
-        // [DynamoDBProperty]
+        [DynamoDBProperty]
         public string Title { get; set; } = string.Empty;
 
-        // [DynamoDBProperty]
+        [DynamoDBProperty]
         public string Description { get; set; } = string.Empty;
 
-        // [DynamoDBProperty]
+        [DynamoDBProperty]
         public TaskStatus Status { get; set; } = TaskStatus.Pending;
 
-        // [DynamoDBProperty]
+        [DynamoDBProperty]
         public string Assignee { get; set; } = string.Empty;
+
+        [DynamoDBProperty]
+        public string ProjectId { get; set; } = string.Empty;
     }
 
     public enum TaskStatus

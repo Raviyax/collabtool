@@ -1,23 +1,26 @@
-//using Amazon.DynamoDBv2.DataModel;
-namespace TaskService.Models
+using Amazon.DynamoDBv2.DataModel;
 
+namespace TaskService.Models
 {
-    // [DynamoDBTable("Projects")] // Uncomment this line to link with your DynamoDB table
+    [DynamoDBTable("Projects")]
     public class Project
     {
-        // [DynamoDBHashKey] // Primary key in DynamoDB
-        public string ProjectId { get; set; } = Guid.NewGuid().ToString();  
+        [DynamoDBHashKey]
+        public string ProjectId { get; set; } = Guid.NewGuid().ToString();
 
-        // [DynamoDBProperty]
-        public string Name { get; set; }
+        [DynamoDBProperty]
+        public string Name { get; set; } = string.Empty;
 
-        // [DynamoDBProperty]
+        [DynamoDBProperty]
         public string Description { get; set; } = string.Empty;
 
-        // [DynamoDBProperty]
-        public DateTime CreatedAt { get; set; }
+        [DynamoDBProperty]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // [DynamoDBProperty]
-        public int OwnerId { get; set; }
+        [DynamoDBProperty]
+        public string CreatedBy { get; set; } = string.Empty;
+
+        [DynamoDBProperty]
+        public List<string> Members { get; set; } = new List<string>();
     }
 }

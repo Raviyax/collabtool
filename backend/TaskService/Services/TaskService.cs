@@ -1,88 +1,48 @@
-//using Amazon.DynamoDBv2;
-//using Amazon.DynamoDBv2.DataModel;
-//using Amazon.DynamoDBv2.DocumentModel;
+using Amazon.DynamoDBv2;
+using Amazon.DynamoDBv2.DataModel;
+using Amazon.DynamoDBv2.DocumentModel;
 using TaskService.Models;
-using TaskService.DTOs;
 
 namespace TaskService.Services
 {
     public class TaskService : ITaskService
     {
-        // Uncomment these lines to use DynamoDB
-        // private readonly IDynamoDBContext _context;
-        //
-        // public TaskService(IAmazonDynamoDB dynamoDb)
-        // {
-        //     _context = new DynamoDBContext(dynamoDb);
-        // }
+        private readonly DynamoDBContext _context;
 
-        public async Task<IEnumerable<Task>> GetAllTasksAsync()
+        public TaskService(IAmazonDynamoDB dynamoDb)
         {
-            // Uncomment for DynamoDB:
-            // var conditions = new List<ScanCondition>();
-            // return await _context.ScanAsync<Task>(conditions).GetRemainingAsync();
-
-            // Mock return (if DynamoDB disabled)
-            return await Task.FromResult(new List<Task>());
+            _context = new DynamoDBContext(dynamoDb);
         }
 
-        public async Task<Task?> GetTaskByIdAsync(string taskId)
+        public async System.Threading.Tasks.Task<Models.Task> GetTaskAsync(string taskId)
         {
-            // Uncomment for DynamoDB:
-            // return await _context.LoadAsync<Task>(taskId);
-
-            return await Task.FromResult<Task?>(null);      // Mock return (if DynamoDB disabled)
+            return await _context.LoadAsync<Models.Task>(taskId);
         }
 
-        public async Task<Task> CreateTaskAsync(TaskCreateDto taskDto)
+        public async System.Threading.Tasks.Task<IEnumerable<Models.Task>> GetTasksByProjectAsync(string projectId)
         {
-            var task = new Task
+            var conditions = new List<ScanCondition>
             {
-                TaskId = Guid.NewGuid().ToString(),
-                Title = taskDto.Title,
-                Description = taskDto.Description ?? string.Empty,
-                Assignee = taskDto.Assignee ?? string.Empty,
-                Status = TaskStatus.Pending
+                new ScanCondition("ProjectId", ScanOperator.Equal, projectId)
             };
-
-            // Uncomment for DynamoDB:
-            // await _context.SaveAsync(task);
-
-            return await Task.FromResult(task);     // Mock return (if DynamoDB disabled)
+            return await _context.ScanAsync<Models.Task>(conditions).GetRemainingAsync();
         }
 
-        public async Task<Task?> UpdateTaskAsync(string taskId, TaskUpdateDto taskDto)
+        public async System.Threading.Tasks.Task<Models.Task> CreateTaskAsync(Models.Task task)
         {
-            // Uncomment for DynamoDB:
-            // var existingTask = await _context.LoadAsync<Task>(taskId);
-            // if (existingTask == null)
-            // {
-            //     return null;
-            // }
-            //
-            // existingTask.Title = taskDto.Title ?? existingTask.Title;
-            // existingTask.Description = taskDto.Description ?? existingTask.Description;
-            // existingTask.Assignee = taskDto.Assignee ?? existingTask.Assignee;
-            // existingTask.Status = taskDto.Status ?? existingTask.Status;
-            //
-            // await _context.SaveAsync(existingTask);
-            // return existingTask;
-
-            return await Task.FromResult<Task?>(null);      // Mock return (if DynamoDB disabled)
+            await _context.SaveAsync(task);
+            return task;
         }
 
-        public async Task<bool> DeleteTaskAsync(string taskId)
+        public async System.Threading.Tasks.Task<Models.Task> UpdateTaskAsync(Models.Task task)
         {
-            // Uncomment for DynamoDB:
-            // var existingTask = await _context.LoadAsync<Task>(taskId);
-            // if (existingTask == null)
-            // {
-            //     return false;
-            // }
-            // await _context.DeleteAsync(existingTask);
-            // return true;
+            await _context.SaveAsync(task);
+            return task;
+        }
 
-            return await Task.FromResult(false);      // Mock return (if DynamoDB disabled)
+        public async System.Threading.Tasks.Task DeleteTaskAsync(string taskId)
+        {
+            await _context.DeleteAsync<Models.Task>(taskId);
         }
     }
 }
