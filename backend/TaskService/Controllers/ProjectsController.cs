@@ -6,7 +6,7 @@ using TaskService.Dtos;
 namespace TaskService.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/taskservice/[controller]")]
     public class ProjectsController : ControllerBase
     {
         private readonly IProjectService _projectService;
@@ -68,6 +68,13 @@ namespace TaskService.Controllers
             var deleted = await _projectService.DeleteProjectAsync(id);
             if (!deleted) return NotFound();
             return NoContent();
+        }
+
+        [HttpGet("all")]
+        public async Task<ActionResult<IEnumerable<Project>>> GetAllProjects()
+        {
+            var projects = await _projectService.GetAllProjectsAsync();
+            return Ok(projects);
         }
     }
 }

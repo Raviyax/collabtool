@@ -12,5 +12,6 @@ namespace TaskService.Services
         System.Threading.Tasks.Task<Project?> AddMemberToProjectAsync(string projectId, string userId);
         System.Threading.Tasks.Task<Project?> RemoveMemberFromProjectAsync(string projectId, string userId);
         System.Threading.Tasks.Task<bool> DeleteProjectAsync(string projectId);
+        System.Threading.Tasks.Task<IEnumerable<Project>> GetAllProjectsAsync();
     }
 }

@@ -22,13 +22,13 @@ namespace TaskService.Services
                 new ScanCondition("CreatedBy", ScanOperator.Equal, userId)
             };
             var createdProjects = await _context.ScanAsync<Project>(conditions).GetRemainingAsync();
-            
+
             conditions = new List<ScanCondition>
             {
                 new ScanCondition("Members", ScanOperator.Contains, userId)
             };
             var memberProjects = await _context.ScanAsync<Project>(conditions).GetRemainingAsync();
-            
+
             return createdProjects.Union(memberProjects).Distinct();
         }
 
@@ -46,7 +46,7 @@ namespace TaskService.Services
                 CreatedBy = request.CreatedBy,
                 Members = new List<string> { request.CreatedBy }
             };
-            
+
             await _context.SaveAsync(project);
             return project;
         }
@@ -55,7 +55,7 @@ namespace TaskService.Services
         {
             var existing = await _context.LoadAsync<Project>(projectId);
             if (existing == null) return null;
-            
+
             existing.Name = project.Name;
             existing.Description = project.Description;
             await _context.SaveAsync(existing);
@@ -66,7 +66,7 @@ namespace TaskService.Services
         {
             var project = await _context.LoadAsync<Project>(projectId);
             if (project == null || project.Members.Contains(userId)) return project;
-            
+
             project.Members.Add(userId);
             await _context.SaveAsync(project);
             return project;
@@ -76,7 +76,7 @@ namespace TaskService.Services
         {
             var project = await _context.LoadAsync<Project>(projectId);
             if (project == null) return null;
-            
+
             project.Members.Remove(userId);
             await _context.SaveAsync(project);
             return project;
@@ -86,9 +86,16 @@ namespace TaskService.Services
         {
             var project = await _context.LoadAsync<Project>(projectId);
             if (project == null) return false;
-            
+
             await _context.DeleteAsync(project);
             return true;
+        }
+
+        public async System.Threading.Tasks.Task<IEnumerable<Project>> GetAllProjectsAsync()
+        {
+            var conditions = new List<ScanCondition>();
+            var allProjects = await _context.ScanAsync<Project>(conditions).GetRemainingAsync();
+            return allProjects;
         }
     }
 }

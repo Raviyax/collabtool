@@ -6,7 +6,7 @@ using TaskService.Dtos;
 namespace TaskService.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/taskservice/[controller]")]
     public class TasksController : ControllerBase
     {
         private readonly ITaskService _taskService;

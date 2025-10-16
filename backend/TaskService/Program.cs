@@ -7,7 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// Configure AWS DynamoDB
+// Configure AWS DynamoDB 
+
 builder.Services.AddAWSService<IAmazonDynamoDB>();
 builder.Services.AddScoped<ITaskService, TaskService.Services.TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
