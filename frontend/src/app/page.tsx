@@ -7,7 +7,7 @@ export default function HomePage() {
         <div className="min-h-screen bg-gray-50 text-gray-900 flex flex-col">
             {/* Hero Section */}
             <header className="flex justify-between items-center px-8 py-6 bg-white shadow-md">
-                <h1 className="text-2xl font-bold text-blue-600">CollabTool</h1>
+                <h1 className="text-2xl font-bold text-blue-600">Team Collaboration Tool</h1>
                 <nav className="space-x-4">
                     <Link
                         href="/login"
@@ -65,7 +65,7 @@ export default function HomePage() {
             </main>
 
             <footer className="bg-white py-6 text-center text-gray-500 shadow-inner">
-                &copy; {new Date().getFullYear()} CollabTool. All rights reserved.
+                &copy; {new Date().getFullYear()} Team Collaboration Tool. All rights reserved.
             </footer>
         </div>
     );
