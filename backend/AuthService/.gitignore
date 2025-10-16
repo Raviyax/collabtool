@@ -162,3 +162,5 @@ _ReSharper*/
 ## Others
 *.dbmdl
 *.jfm
+
+migrations

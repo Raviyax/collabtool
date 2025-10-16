@@ -1,71 +1,100 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { AtSymbolIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import api from "@/lib/api";
+import { saveTokens } from "@/lib/auth";
+import { AxiosError } from "axios";
+import InputField from "@/components/auth/InputField";
+
+interface LoginForm {
+    email: string;
+    password: string;
+}
+
+interface ApiError {
+    message: string;
+}
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+    const router = useRouter();
+    const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Login with", { email, password });
-    //  Later: call backend API here
-  };
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+    };
 
-  return (
-    <section className="flex items-center justify-center min-h-[70vh]">
-      <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-6">
-        <h2 className="text-3xl font-bold text-center mb-6">Login</h2>
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError("");
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email */}
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full border px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
+        try {
+            const res = await api.post<{ token: string; refreshToken: string }>(
+                "/auth/login",
+                form
+            );
+            saveTokens(res.data.token, res.data.refreshToken);
+            router.push("/dashboard");
+        } catch (err) {
+            const axiosError = err as AxiosError<ApiError>;
+            setError(axiosError.response?.data?.message || "Login failed.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-          {/* Password */}
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            required
-          />
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+            <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 md:p-10">
+                <h2 className="text-3xl font-bold text-center text-blue-600 mb-6">
+                    Welcome Back 👋
+                </h2>
 
-          {/* Forgot password link */}
-          <div className="text-left">
-            <Link
-              href="/reset-password"
-              className="text-sm text-blue-600 hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <InputField
+                        icon={<AtSymbolIcon className="w-5 h-5 text-blue-400" />}
+                        label="Email"
+                        name="email"
+                        type="email"
+                        value={form.email}
+                        onChange={handleChange}
+                    />
+                    <InputField
+                        icon={<LockClosedIcon className="w-5 h-5 text-blue-400" />}
+                        label="Password"
+                        name="password"
+                        type="password"
+                        value={form.password}
+                        onChange={handleChange}
+                    />
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
-          >
-            Login
-          </button>
-        </form>
+                    {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                    >
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
+                </form>
 
-        <p className="text-center text-gray-600 mt-4">
-          Don’t have an account?{" "}
-          <Link href="/signup" className="text-blue-600 hover:underline">
-            Sign up
-          </Link>
-        </p>
-      </div>
-    </section>
-  );
+                <p className="text-gray-600 text-sm mt-6 text-center">
+                    Don’t have an account?{" "}
+                    <Link
+                        href="/register"
+                        className="text-blue-600 font-medium hover:underline"
+                    >
+                        Sign up
+                    </Link>
+                </p>
+            </div>
+        </div>
+    );
 }
