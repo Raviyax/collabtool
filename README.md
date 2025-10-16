@@ -9,7 +9,7 @@ A full-stack training project to build a **Team Collaboration Tool** that helps 
 - Real-time meetings using Amazon Chime SDK
 - Task update notifications via AWS Lambda
 - Frontend built with React (Next.js + TypeScript)
-- Backend built with Node.js microservices
+- Backend built with .NET microservices
 - PostgreSQL for user data
 - DynamoDB for project and task storage
 - CI/CD using Bitbucket Pipelines
