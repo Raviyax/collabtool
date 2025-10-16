@@ -25,7 +25,6 @@ namespace AuthService.Models
         public GlobalRole Role { get; set; } = GlobalRole.User;
 
         // Extended profile info for collaboration tool
-        public string? AvatarUrl { get; set; }
         public string? Bio { get; set; }
         public string? Department { get; set; }
         public DateTime JoinedAt { get; set; } = DateTime.UtcNow;

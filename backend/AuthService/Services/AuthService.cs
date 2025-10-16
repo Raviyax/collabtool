@@ -39,7 +39,6 @@ namespace AuthService.Services
                 Email = request.Email,
                 PasswordHash = hashedPassword,
                 Role = GlobalRole.User,
-                AvatarUrl = request.AvatarUrl,
                 Bio = request.Bio,
                 Department = request.Department,
                 JoinedAt = DateTime.UtcNow
