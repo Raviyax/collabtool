@@ -8,6 +8,7 @@ import {
     AtSymbolIcon,
     LockClosedIcon,
     BuildingOffice2Icon,
+    PencilIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import api from "@/lib/api";
@@ -21,6 +22,7 @@ interface RegisterForm {
     email: string;
     password: string;
     department: string;
+    bio: string;
 }
 
 interface ApiError {
@@ -35,6 +37,7 @@ export default function RegisterPage() {
         email: "",
         password: "",
         department: "",
+        bio: "",
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -66,7 +69,7 @@ export default function RegisterPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 md:p-10">
+            <div className="max-w-lg w-full bg-white rounded-2xl shadow-lg p-8 md:p-10">
                 <h2 className="text-3xl font-bold text-center text-blue-600 mb-6">
                     Create Account 🚀
                 </h2>
@@ -107,6 +110,13 @@ export default function RegisterPage() {
                         label="Department"
                         name="department"
                         value={form.department}
+                        onChange={handleChange}
+                    />
+                    <InputField
+                        icon={<PencilIcon className="w-5 h-5 text-blue-400" />}
+                        label="Bio"
+                        name="bio"
+                        value={form.bio}
                         onChange={handleChange}
                     />
 
