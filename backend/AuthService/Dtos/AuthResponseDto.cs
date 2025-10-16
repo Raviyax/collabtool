@@ -1,10 +1,15 @@
+using System.Text.Json.Serialization;
+using AuthService.Models;
+
 namespace AuthService.DTOs
 {
-    // Response returned after successful login or registration
     public class AuthResponseDto
     {
         public string Token { get; set; } = string.Empty;
+        public string RefreshToken { get; set; } = string.Empty;
         public DateTime ExpiresAt { get; set; }
-        public string Role { get; set; } = string.Empty;
+
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public GlobalRole Role { get; set; }
     }
 }
