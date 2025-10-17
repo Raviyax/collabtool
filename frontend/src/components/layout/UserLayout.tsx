@@ -9,6 +9,8 @@ import {
     Cog6ToothIcon,
     ClipboardDocumentCheckIcon,
     UsersIcon,
+    BellIcon,
+    VideoCameraIcon,
     ArrowRightOnRectangleIcon,
 } from "@heroicons/react/24/outline";
 import { getToken, logout } from "@/lib/auth";
@@ -25,6 +27,7 @@ interface User {
 
 export default function UserLayout({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
+    const [sidebarExpanded, setSidebarExpanded] = useState(false); // track sidebar state
 
     useEffect(() => {
         const token = getToken();
@@ -50,27 +53,37 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
     return (
         <div className="flex min-h-screen bg-gray-100">
             {/* Sidebar */}
-            <aside className="w-20 hover:w-64 transition-all duration-300 bg-blue-600 text-white flex flex-col group">
+            <aside
+                className={`transition-all duration-300 bg-blue-600 text-white flex flex-col
+                            ${sidebarExpanded ? "w-64" : "w-20"}`}
+                onMouseEnter={() => setSidebarExpanded(true)}
+                onMouseLeave={() => setSidebarExpanded(false)}
+            >
                 {/* Brand */}
                 <div className="flex items-center justify-center md:justify-start px-4 h-16 font-bold text-xl">
-                    <span className="opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    <span className={`${sidebarExpanded ? "opacity-100" : "opacity-0"} transition-all duration-300`}>
                         CollabTool
                     </span>
                 </div>
 
                 {/* Navigation */}
                 <nav className="flex-1 mt-4 flex flex-col gap-1">
-                    <SidebarItem icon={<HomeIcon className="w-6 h-6" />} label="Dashboard" href="/user/dashboard" />
-                    <SidebarItem icon={<UserCircleIcon className="w-6 h-6" />} label="Profile" href="/user/profile" />
-                    <SidebarItem icon={<ClipboardDocumentCheckIcon className="w-6 h-6" />} label="Projects" href="/projects" />
-                    <SidebarItem icon={<UsersIcon className="w-6 h-6" />} label="Collaboration" href="/collaboration" />
-                    <SidebarItem icon={<Cog6ToothIcon className="w-6 h-6" />} label="Settings" href="/settings" />
+                    <nav className="flex-1 mt-4 flex flex-col gap-1">
+                        <SidebarItem icon={<HomeIcon className="w-6 h-6" />} label="Dashboard" href="/user/dashboard" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<UserCircleIcon className="w-6 h-6" />} label="Profile" href="/user/profile" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<ClipboardDocumentCheckIcon className="w-6 h-6" />} label="Projects" href="/projects" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<UsersIcon className="w-6 h-6" />} label="Collaboration" href="/collaboration" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<VideoCameraIcon className="w-6 h-6" />} label="Meetings" href="/meetings" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<BellIcon className="w-6 h-6" />} label="Notifications" href="/notifications" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<Cog6ToothIcon className="w-6 h-6" />} label="Settings" href="/settings" expanded={sidebarExpanded} />
+                    </nav>
+
                 </nav>
             </aside>
 
             {/* Main section */}
             <div className="flex-1 flex flex-col">
-                <TopBar user={user} />
+                <TopBar user={user} showBrand={!sidebarExpanded} />
                 <main className="p-6 md:p-10 flex-1 overflow-y-auto">{children}</main>
             </div>
 
@@ -79,19 +92,23 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
     );
 }
 
-function SidebarItem({ icon, label, href }: { icon: React.ReactNode; label: string; href: string }) {
+
+function SidebarItem({ icon, label, href, expanded }: { icon: React.ReactNode; label: string; href: string; expanded: boolean }) {
     return (
         <Link
             href={href}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-blue-500 transition-all group"
+            className="flex items-center gap-3 px-4 py-3 hover:bg-blue-500 transition-all"
         >
             <div className="w-6 h-6">{icon}</div>
-            <span className="hidden group-hover:inline-block whitespace-nowrap">{label}</span>
+            <span className={`${expanded ? "inline-block" : "hidden group-hover:inline-block"} whitespace-nowrap`}>
+                {label}
+            </span>
         </Link>
     );
 }
 
-function TopBar({ user }: { user: User | null }) {
+
+function TopBar({ user, showBrand }: { user: User | null; showBrand?: boolean }) {
     const [open, setOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -106,8 +123,10 @@ function TopBar({ user }: { user: User | null }) {
     }, []);
 
     return (
-        <header className="h-16 bg-white shadow flex justify-end items-center px-6">
-            <div className="relative" ref={dropdownRef}>
+        <header className="h-16 bg-white shadow flex items-center px-6 relative w-full">
+            {showBrand && <span className="font-bold text-xl text-blue-600">CollabTool</span>}
+
+            <div className="ml-auto relative" ref={dropdownRef}>
                 <button
                     onClick={() => setOpen(!open)}
                     className="flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-gray-100 transition"
@@ -138,3 +157,5 @@ function TopBar({ user }: { user: User | null }) {
         </header>
     );
 }
+
+
