@@ -1,53 +1,12 @@
 ﻿"use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AtSymbolIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import api from "@/lib/api";
-import { saveTokens } from "@/lib/auth";
-import { AxiosError } from "axios";
 import InputField from "@/components/auth/InputField";
-
-interface LoginForm {
-    email: string;
-    password: string;
-}
-
-interface ApiError {
-    message: string;
-}
+import { useLogin } from "@/hooks/useLogin";
 
 export default function LoginPage() {
-    const router = useRouter();
-    const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-        setError("");
-
-        try {
-            const res = await api.post<{ token: string; refreshToken: string }>(
-                "/auth/login",
-                form
-            );
-            saveTokens(res.data.token, res.data.refreshToken);
-            router.push("/user/dashboard");
-        } catch (err) {
-            const axiosError = err as AxiosError<ApiError>;
-            setError(axiosError.response?.data?.message || "Login failed.");
-        } finally {
-            setLoading(false);
-        }
-    };
+    const { form, loading, error, handleChange, handleSubmit } = useLogin();
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
@@ -65,6 +24,7 @@ export default function LoginPage() {
                         value={form.email}
                         onChange={handleChange}
                     />
+
                     <InputField
                         icon={<LockClosedIcon className="w-5 h-5 text-blue-400" />}
                         label="Password"
