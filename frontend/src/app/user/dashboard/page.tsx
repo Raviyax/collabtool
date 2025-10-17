@@ -69,7 +69,7 @@ export default function DashboardPage() {
         <div className="min-h-screen bg-gray-50">
             {/* Navbar */}
             <nav className="bg-blue-600 text-white px-6 py-4 flex justify-between items-center shadow-md">
-                <div className="text-2xl font-bold tracking-tight">CollabTool</div>
+                <div className="text-2xl font-bold tracking-tight">Team Collaboration Tool</div>
                 <ul className="flex space-x-6 items-center">
                     <li><Link href="/dashboard" className="hover:text-gray-200">Dashboard</Link></li>
                     <li><Link href="/profile" className="hover:text-gray-200">Profile</Link></li>
