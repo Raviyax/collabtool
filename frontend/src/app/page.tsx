@@ -34,13 +34,13 @@ export default function HomePage() {
                 </p>
                 <div className="flex space-x-4">
                     <Link
-                        href="/register"
+                        href="/user/register"
                         className="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
                     >
                         Get Started
                     </Link>
                     <Link
-                        href="/login"
+                        href="/user/login"
                         className="px-6 py-3 rounded-lg border border-blue-600 text-blue-600 font-semibold hover:bg-blue-600 hover:text-white transition"
                     >
                         Login

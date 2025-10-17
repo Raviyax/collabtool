@@ -2,43 +2,25 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-    UserIcon,
-    IdentificationIcon,
-    AtSymbolIcon,
-    LockClosedIcon,
-    BuildingOffice2Icon,
-    PencilIcon,
-} from "@heroicons/react/24/outline";
+import { AtSymbolIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import api from "@/lib/api";
 import { saveTokens } from "@/lib/auth";
 import { AxiosError } from "axios";
 import InputField from "@/components/auth/InputField";
 
-interface RegisterForm {
-    username: string;
-    fullName: string;
+interface LoginForm {
     email: string;
     password: string;
-    department: string;
-    bio: string;
 }
 
 interface ApiError {
     message: string;
 }
 
-export default function RegisterPage() {
+export default function LoginPage() {
     const router = useRouter();
-    const [form, setForm] = useState<RegisterForm>({
-        username: "",
-        fullName: "",
-        email: "",
-        password: "",
-        department: "",
-        bio: "",
-    });
+    const [form, setForm] = useState<LoginForm>({ email: "", password: "" });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
@@ -54,14 +36,14 @@ export default function RegisterPage() {
 
         try {
             const res = await api.post<{ token: string; refreshToken: string }>(
-                "/auth/register",
+                "/auth/login",
                 form
             );
             saveTokens(res.data.token, res.data.refreshToken);
-            router.push("/dashboard");
+            router.push("/user/dashboard");
         } catch (err) {
             const axiosError = err as AxiosError<ApiError>;
-            setError(axiosError.response?.data?.message || "Registration failed.");
+            setError(axiosError.response?.data?.message || "Login failed.");
         } finally {
             setLoading(false);
         }
@@ -69,26 +51,12 @@ export default function RegisterPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <div className="max-w-lg w-full bg-white rounded-2xl shadow-lg p-8 md:p-10">
+            <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 md:p-10">
                 <h2 className="text-3xl font-bold text-center text-blue-600 mb-6">
-                    Create Account 🚀
+                    Welcome Back 👋
                 </h2>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <InputField
-                        icon={<UserIcon className="w-5 h-5 text-blue-400" />}
-                        label="Username"
-                        name="username"
-                        value={form.username}
-                        onChange={handleChange}
-                    />
-                    <InputField
-                        icon={<IdentificationIcon className="w-5 h-5 text-blue-400" />}
-                        label="Full Name"
-                        name="fullName"
-                        value={form.fullName}
-                        onChange={handleChange}
-                    />
                     <InputField
                         icon={<AtSymbolIcon className="w-5 h-5 text-blue-400" />}
                         label="Email"
@@ -105,20 +73,6 @@ export default function RegisterPage() {
                         value={form.password}
                         onChange={handleChange}
                     />
-                    <InputField
-                        icon={<BuildingOffice2Icon className="w-5 h-5 text-blue-400" />}
-                        label="Department"
-                        name="department"
-                        value={form.department}
-                        onChange={handleChange}
-                    />
-                    <InputField
-                        icon={<PencilIcon className="w-5 h-5 text-blue-400" />}
-                        label="Bio"
-                        name="bio"
-                        value={form.bio}
-                        onChange={handleChange}
-                    />
 
                     {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
@@ -127,17 +81,17 @@ export default function RegisterPage() {
                         disabled={loading}
                         className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
                     >
-                        {loading ? "Registering..." : "Register"}
+                        {loading ? "Logging in..." : "Login"}
                     </button>
                 </form>
 
                 <p className="text-gray-600 text-sm mt-6 text-center">
-                    Already have an account?{" "}
+                    Don’t have an account?{" "}
                     <Link
-                        href="/login"
+                        href="/user/register"
                         className="text-blue-600 font-medium hover:underline"
                     >
-                        Login
+                        Sign up
                     </Link>
                 </p>
             </div>

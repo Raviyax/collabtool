@@ -23,6 +23,6 @@ export const getToken = () => {
 export const logout = () => {
     clearTokens();
     if (typeof window !== "undefined") {
-        window.location.href = "/login";
+        window.location.href = "/user/login";
     }
 };
