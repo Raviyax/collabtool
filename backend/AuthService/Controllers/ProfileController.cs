@@ -1,0 +1,44 @@
+using AuthService.DTOs;
+using AuthService.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace AuthService.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class ProfileController : ControllerBase
+    {
+        private readonly ProfileService _profileService;
+
+        public ProfileController(ProfileService profileService)
+        {
+            _profileService = profileService;
+        }
+
+        [HttpGet]
+        public IActionResult GetProfile()
+        {
+            var username = User.Identity?.Name;
+            if (username == null) return Unauthorized();
+
+            var user = _profileService.GetProfile(username);
+            if (user == null) return NotFound(new { message = "User not found" });
+
+            return Ok(user);
+        }
+
+        [HttpPut("update")]
+        public IActionResult UpdateProfile([FromBody] UpdateProfileRequestDto request)
+        {
+            var username = User.Identity?.Name;
+            if (username == null) return Unauthorized();
+
+            var updatedUser = _profileService.UpdateProfile(username, request);
+            if (updatedUser == null) return NotFound(new { message = "User not found" });
+
+            return Ok(new { message = "Profile updated successfully", user = updatedUser });
+        }
+    }
+}

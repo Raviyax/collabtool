@@ -1,0 +1,40 @@
+using AuthService.Data;
+using AuthService.DTOs;
+using AuthService.Models;
+using MapsterMapper; 
+
+namespace AuthService.Services
+{
+    public class ProfileService
+    {
+        private readonly AuthDbContext _context;
+        private readonly IMapper _mapper; 
+
+        public ProfileService(AuthDbContext context, IMapper mapper)
+        {
+            _context = context;
+            _mapper = mapper;
+        }
+
+        public UserResponseDto? GetProfile(string username)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.Username == username);
+            if (user == null) return null;
+
+            return _mapper.Map<UserResponseDto>(user);
+        }
+
+        public UserResponseDto? UpdateProfile(string username, UpdateProfileRequestDto request)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.Username == username);
+            if (user == null) return null;
+
+            if (!string.IsNullOrEmpty(request.FullName)) user.FullName = request.FullName;
+            if (!string.IsNullOrEmpty(request.Bio)) user.Bio = request.Bio;
+            if (!string.IsNullOrEmpty(request.Department)) user.Department = request.Department;
+
+            _context.SaveChanges();
+            return _mapper.Map<UserResponseDto>(user);
+        }
+    }
+}

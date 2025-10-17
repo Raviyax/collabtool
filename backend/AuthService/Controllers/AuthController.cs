@@ -2,7 +2,7 @@
 using AuthService.DTOs;
 using AuthService.Services;
 using Microsoft.AspNetCore.Authorization;
-using AuthService.Data; // For AuthDbContext
+using AuthService.Data; 
 using System.Linq;
 
 namespace AuthService.Controllers
@@ -41,27 +41,17 @@ namespace AuthService.Controllers
         }
 
         [HttpGet("me")]
-        [Authorize] // accessible with valid JWT
-        public IActionResult GetCurrentUser()
+        [Authorize]
+        public IActionResult GetCurrentUser([FromServices] ProfileService profileService)
         {
             var username = User.Identity?.Name;
-            if (string.IsNullOrEmpty(username))
-                return Unauthorized(new { message = "Invalid token." });
+            if (string.IsNullOrEmpty(username)) return Unauthorized(new { message = "Invalid token." });
 
-            var user = _context.Users.FirstOrDefault(u => u.Username == username);
-            if (user == null)
-                return NotFound(new { message = "User not found." });
+            var user = profileService.GetProfile(username);
+            if (user == null) return NotFound(new { message = "User not found." });
 
-            return Ok(new
-            {
-                username = user.Username,
-                fullName = user.FullName,
-                email = user.Email,
-                bio = user.Bio,
-                department = user.Department,
-                joinedAt = user.JoinedAt,
-                role = user.Role.ToString()
-            });
+            return Ok(user);
         }
+
     }
 }
