@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import api from "@/lib/api";
 import { saveTokens } from "@/lib/auth";
 import { AxiosError } from "axios";
+import toast from "react-hot-toast"; 
+
 
 interface LoginForm {
     email: string;
@@ -37,10 +39,13 @@ export function useLogin() {
                 form
             );
             saveTokens(res.data.token, res.data.refreshToken);
+            toast.success("Login successful!");
             router.push("/user/dashboard");
         } catch (err) {
             const axiosError = err as AxiosError<ApiError>;
-            setError(axiosError.response?.data?.message || "Login failed.");
+            const message = axiosError.response?.data?.message || "Login failed.";
+            setError(message);
+            toast.error(message);
         } finally {
             setLoading(false);
         }

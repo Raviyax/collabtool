@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+import { Toaster } from "react-hot-toast";
 import {
     HomeIcon,
     UserCircleIcon,
@@ -72,6 +73,8 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                 <TopBar user={user} />
                 <main className="p-6 md:p-10 flex-1 overflow-y-auto">{children}</main>
             </div>
+
+            <Toaster position="top-right" reverseOrder={false} />
         </div>
     );
 }
