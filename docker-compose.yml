@@ -1,0 +1,11 @@
+services:
+  apigateway:
+    build:
+      context: .
+      dockerfile: backend/ApiGatewayService/Dockerfile
+    image: apigateway:latest
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
