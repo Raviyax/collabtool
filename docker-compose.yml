@@ -1,11 +1,7 @@
 services:
-  apigateway:
-    build:
-      context: .
-      dockerfile: backend/ApiGatewayService/Dockerfile
-    image: apigateway:latest
-    ports:
-      - "8080:8080"
-    restart: unless-stopped
+  apigatewayservice:
+    container_name: apigatewayservice
+    image: raviyax/apigatewayservice:latest
+    restart: always
     environment:
-      - NODE_ENV=production
+      - ASPNETCORE_ENVIRONMENT=Production
