@@ -8,7 +8,9 @@ namespace MeetingService.Services
     public interface IMeetingService
     {
         Task<Meeting> CreateMeetingAsync(CreateMeetingRequest request);
-
+        Task<Meeting?> GetMeetingAsync(string meetingId);
+        Task<List<Meeting>> GetAllMeetingsAsync();
+        Task<Attendee> AddAttendeeAsync(string meetingId, AddAttendeeRequest request);
     }
 }
 

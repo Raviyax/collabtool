@@ -2,7 +2,6 @@ using Amazon.ChimeSDKMeetings;
 using Amazon.ChimeSDKMeetings.Model;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
-using Amazon.DynamoDBv2.DocumentModel;
 using MeetingService.Models;
 using MeetingService.Dtos;
 using System;
@@ -42,10 +41,21 @@ namespace MeetingService.Services
             return meeting;
         }
 
- 
+        // Other methods left unimplemented
+        public Task<Meeting?> GetMeetingAsync(string meetingId)
+        {
+
+        }
+        public Task<List<Meeting>> GetAllMeetingsAsync()
+        {
 
 
+        }
+        public Task<Attendee> AddAttendeeAsync(string meetingId, AddAttendeeRequest request)
+        {
 
-  
+
+        }
     }
 }
+

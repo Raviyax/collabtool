@@ -19,12 +19,48 @@ namespace MeetingService.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<Meeting>> CreateMeeting(CreateMeetingRequest request)
+        public async Task<ActionResult<MeetingResponseDto>> CreateMeeting([FromBody] CreateMeetingRequest request)
         {
-            var meeting = await _meetingService.CreateMeetingAsync(request);
-            return CreatedAtAction(nameof(GetMeeting), new { id = meeting.MeetingId }, meeting);
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            try
+            {
+                var meeting = await _meetingService.CreateMeetingAsync(request);
+                var response = new MeetingResponseDto
+                {
+                    MeetingId = meeting.MeetingId,
+                    Title = meeting.Title,
+                    CreatedBy = meeting.CreatedBy,
+                    Attendees = meeting.Attendees,
+                    ChimeMeetingId = meeting.ChimeMeetingId
+                };
+                return CreatedAtAction(nameof(GetMeeting), new { id = meeting.MeetingId }, response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
         }
 
+        // Other methods left unimplemented 
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<MeetingResponseDto>> GetMeeting(string id)
+        {
+           
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<List<MeetingResponseDto>>> GetAllMeetings()
+        {
+           
+        }
+
+        [HttpPost("{id}/attendees")]
+        public async Task<ActionResult<AttendeeResponseDto>> AddAttendee(string id, [FromBody] AddAttendeeRequest request)
+        {
+            
+        }
     }
 }
-
