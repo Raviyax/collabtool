@@ -2,11 +2,14 @@ using Microsoft.AspNetCore.Mvc;
 using TaskService.Models;
 using TaskService.Services;
 using TaskService.Dtos;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace TaskService.Controllers
 {
     [ApiController]
     [Route("api/taskservice/[controller]")]
+    [Authorize]
     public class ProjectsController : ControllerBase
     {
         private readonly IProjectService _projectService;
