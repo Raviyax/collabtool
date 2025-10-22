@@ -2,60 +2,52 @@ using Amazon.ChimeSDKMeetings;
 using Amazon.ChimeSDKMeetings.Model;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
+using MeetingService.Dtos
 using MeetingService.Models;
-using MeetingService.Dtos;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using MeetingService.Services.Interfaces;
 
 namespace MeetingService.Services
 {
     public class MeetingService : IMeetingService
     {
-        private readonly DynamoDBContext _context;
         private readonly AmazonChimeSDKMeetingsClient _chimeClient;
+        private readonly DynamoDBContext _dbContext;
 
         public MeetingService(IAmazonDynamoDB dynamoDb)
         {
-            _context = new DynamoDBContext(dynamoDb);
-            _chimeClient = new AmazonChimeSDKMeetingsClient(Amazon.RegionEndpoint.USEast1);
+            _chimeClient = new AmazonChimeSDKMeetingsClient();
+            _dbContext = new DynamoDBContext(dynamoDb);
         }
 
-        public async Task<Meeting> CreateMeetingAsync(CreateMeetingRequest request)
+        public async Task<MeetingResponseDto> CreateMeetingAsync(CreateMeetingRequestDto request)
         {
-            var chimeMeeting = await _chimeClient.CreateMeetingAsync(new CreateMeetingRequest
+            var chimeResponse = await _chimeClient.CreateMeetingAsync(new CreateMeetingRequest
             {
-                ClientRequestToken = Guid.NewGuid().ToString(),
-                MediaRegion = "us-east-1"
+                ClientRequestId = Guid.NewGuid().ToString(),
+                MediaRegion = "us-east-1",
             });
 
             var meeting = new Meeting
             {
+                MeetingId = chimeResponse.Meeting.MeetingId,
+                ExternalMeetingId = chimeResponse.Meeting.ExternalMeetingId,
+                OrganizerId = request.OrganizerId,
                 Title = request.Title,
-                CreatedBy = request.CreatedBy,
-                Attendees = new List<string> { request.CreatedBy },
-                ChimeMeetingId = chimeMeeting.Meeting.MeetingId
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
             };
 
-            await _context.SaveAsync(meeting);
-            return meeting;
+            await _dbContext.SaveAsync(meeting);
+
+            return new MeetingResponseDto
+            {
+                MeetingId = meeting.MeetingId,
+                ExternalMeetingId = meeting.ExternalMeetingId,
+                Title = meeting.Title,
+                OrganizerId = meeting.OrganizerId
+            };
         }
-
-        // Other methods left unimplemented
-        public Task<Meeting?> GetMeetingAsync(string meetingId)
-        {
-
-        }
-        public Task<List<Meeting>> GetAllMeetingsAsync()
-        {
-
-
-        }
-        public Task<Attendee> AddAttendeeAsync(string meetingId, AddAttendeeRequest request)
-        {
-
-
+    
         }
     }
 }
-

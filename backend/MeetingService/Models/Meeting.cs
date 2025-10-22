@@ -14,13 +14,18 @@ namespace MeetingService.Models
         public string Title { get; set; } = string.Empty;
 
         [DynamoDBProperty]
-        public string CreatedBy { get; set; } = string.Empty;
+        public string OrganizerId { get; set; } = string.Empty;
 
         [DynamoDBProperty]
-        public List<string> Attendees { get; set; } = new List<string>();
+        public string ExternalMeetingId { get; set; } = string.Empty;
 
         [DynamoDBProperty]
-        public string ChimeMeetingId { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        [DynamoDBProperty]
+        public bool IsActive { get; set; } = true;
+
+        [DynamoDBProperty]
+        public List<string> AttendeeIds { get; set; } = new();
     }
 }
-
