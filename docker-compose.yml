@@ -5,6 +5,10 @@ services:
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - AUTH_SERVICE_HOST=${AUTH_SERVICE_HOST}
+      - MEETING_SERVICE_HOST=${MEETING_SERVICE_HOST}
+      - TASK_SERVICE_HOST=${TASK_SERVICE_HOST}
     networks:
       - collaborationtool
     ports:
@@ -20,6 +24,7 @@ services:
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+      - FRONTEND_URL=${FRONTEND_URL}
     networks:
       - collaborationtool
 
@@ -32,6 +37,7 @@ services:
       - AWS__ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS__SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS__REGION=${AWS_REGION}
+      - FRONTEND_URL=${FRONTEND_URL}
     networks:
       - collaborationtool
 
@@ -44,6 +50,7 @@ services:
       - AWS__ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS__SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS__REGION=${AWS_REGION}
+      - FRONTEND_URL=${FRONTEND_URL}
     networks:
       - collaborationtool
 
@@ -53,6 +60,8 @@ services:
     restart: always
     ports:
       - "3000:3000"
+    environment:
+      - BACKEND_URL=${BACKEND_URL}
     networks:
       - collaborationtool
     depends_on:

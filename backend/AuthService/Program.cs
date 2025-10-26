@@ -50,7 +50,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("*")
+        policy.WithOrigins(builder.Configuration["FRONTEND_URL"]!)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
