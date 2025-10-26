@@ -22,8 +22,6 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
     networks:
       - collaborationtool
-    depends_on:
-      - collaborationtoolpsql
 
   meetingservice:
     container_name: meetingservice
@@ -36,8 +34,6 @@ services:
       - AWS__REGION=${AWS_REGION}
     networks:
       - collaborationtool
-    depends_on:
-      - collaborationtoolpsql
 
   taskservice:
     container_name: taskservice
@@ -48,21 +44,6 @@ services:
       - AWS__ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS__SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS__REGION=${AWS_REGION}
-    networks:
-      - collaborationtool
-    depends_on:
-      - collaborationtoolpsql
-
-  collaborationtoolpsql:
-    container_name: collaborationtoolpsql
-    image: postgres:15
-    restart: always
-    environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     networks:
       - collaborationtool
 
@@ -81,7 +62,3 @@ services:
 networks:
   collaborationtool:
     driver: bridge
-
-
-volumes:
-  postgres_data:
