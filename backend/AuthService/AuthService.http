@@ -1,4 +1,4 @@
-@AuthService_HostAddress = http://localhost:5023
+@AuthService_HostAddress = http://localhost:8888
 
 GET {{AuthService_HostAddress}}/weatherforecast/
 Accept: application/json

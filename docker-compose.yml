@@ -4,4 +4,84 @@ services:
     image: raviyax/apigatewayservice:latest
     restart: always
     environment:
-      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+    networks:
+      - collaborationtool
+    ports:
+      - "5000:8888"
+    depends_on:
+      - authservice
+      - meetingservice
+      - taskservice
+
+  authservice:
+    container_name: authservice
+    image: raviyax/authservice:latest
+    restart: always
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+    networks:
+      - collaborationtool
+    depends_on:
+      - collaborationtoolpsql
+
+  meetingservice:
+    container_name: meetingservice
+    image: raviyax/meetingservice:latest
+    restart: always
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+      - AWS__ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS__SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS__REGION=${AWS_REGION}
+    networks:
+      - collaborationtool
+    depends_on:
+      - collaborationtoolpsql
+
+  taskservice:
+    container_name: taskservice
+    image: raviyax/taskservice:latest
+    restart: always
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+      - AWS__ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS__SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS__REGION=${AWS_REGION}
+    networks:
+      - collaborationtool
+    depends_on:
+      - collaborationtoolpsql
+
+  collaborationtoolpsql:
+    container_name: collaborationtoolpsql
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - collaborationtool
+
+  collaborationtoolfrontend:
+    container_name: collaborationtoolfrontend
+    image: raviyax/collaborationtool-frontend:latest
+    restart: always
+    ports:
+      - "3000:3000"
+    networks:
+      - collaborationtool
+    depends_on:
+      - apigatewayservice
+
+
+networks:
+  collaborationtool:
+    driver: bridge
+
+
+volumes:
+  postgres_data:

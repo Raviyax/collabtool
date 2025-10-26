@@ -6,8 +6,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5189
+          "Host": "taskservice",
+          "Port": 8888
         }
       ],
       "UpstreamPathTemplate": "/api/taskservice/tasks/{everything}",
@@ -23,8 +23,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5189
+          "Host": "taskservice",
+          "Port": 8888
         }
       ],
       "UpstreamPathTemplate": "/api/taskservice/projects/{everything}",
@@ -40,8 +40,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5023
+          "Host": "authservice",
+          "Port": 8888
         }
       ],
       "UpstreamPathTemplate": "/api/auth/{everything}",
@@ -53,8 +53,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5023
+          "Host": "authservice",
+          "Port": 8888
         }
       ],
       "UpstreamPathTemplate": "/api/profile/{everything}",
@@ -66,6 +66,6 @@
     }
   ],
   "GlobalConfiguration": {
-    "BaseUrl": "http://localhost:8080"
+    "BaseUrl": "http://localhost:8888"
   }
 }

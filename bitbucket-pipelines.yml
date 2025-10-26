@@ -10,19 +10,14 @@ pipelines:
           services:
             - docker
           script:
-            # 1. AUTHENTICATE WITH DOCKER HUB
-            # Use repository variables $DOCKERHUB_USERNAME and $DOCKERHUB_PASSWORD
+
             - echo "Logging into Docker Hub..."
             - docker login --username "$DOCKERHUB_USERNAME" --password "$DOCKERHUB_PASSWORD"
 
-            # 2. RUN TESTS
-            # This command will discover and run all test projects linked in your .sln file.
-            # The pipeline will fail here if any tests are unsuccessful.
+
             - echo "Running .NET tests..."
             #- dotnet test collaboration-tool.sln
 
-            # 3. BUILD AND PUSH EACH SERVICE IMAGE
-            # Tag images with a short commit hash for traceability and 'latest' for convenience.
             - export IMAGE_TAG=${BITBUCKET_COMMIT::8}
 
             # --- ApiGatewayService ---
@@ -31,16 +26,16 @@ pipelines:
             - docker push --all-tags ${DOCKERHUB_USERNAME}/apigatewayservice
 
             # --- AuthService ---
-            #- echo "Building and pushing AuthService..."
-           # - docker build --file ./backend/AuthService/Dockerfile -t ${DOCKERHUB_USERNAME}/authservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/authservice:latest .
-           # - docker push --all-tags ${DOCKERHUB_USERNAME}/authservice
+            - echo "Building and pushing AuthService..."
+            - docker build --file ./backend/AuthService/Dockerfile -t ${DOCKERHUB_USERNAME}/authservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/authservice:latest .
+            - docker push --all-tags ${DOCKERHUB_USERNAME}/authservice
 
             # --- MeetingService ---
-          #  - echo "Building and pushing MeetingService..."
-           # - docker build --file ./backend/MeetingService/Dockerfile -t ${DOCKERHUB_USERNAME}/meetingservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/meetingservice:latest .
-          #  - docker push --all-tags ${DOCKERHUB_USERNAME}/meetingservice
+            - echo "Building and pushing MeetingService..."
+            - docker build --file ./backend/MeetingService/Dockerfile -t ${DOCKERHUB_USERNAME}/meetingservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/meetingservice:latest .
+            - docker push --all-tags ${DOCKERHUB_USERNAME}/meetingservice
 
             # --- TaskService ---
-          #  - echo "Building and pushing TaskService..."
-          #  - docker build --file ./backend/TaskService/Dockerfile -t ${DOCKERHUB_USERNAME}/taskservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/taskservice:latest .
-           # - docker push --all-tags ${DOCKERHUB_USERNAME}/taskservice
+            - echo "Building and pushing TaskService..."
+            - docker build --file ./backend/TaskService/Dockerfile -t ${DOCKERHUB_USERNAME}/taskservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/taskservice:latest .
+            - docker push --all-tags ${DOCKERHUB_USERNAME}/taskservice
