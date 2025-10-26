@@ -1,8 +1,11 @@
-namespace MeetingService.DTOs
+// Dtos/MeetingResponseDto.cs
+using Amazon.ChimeSDKMeetings.Model;
+
+namespace MeetingService.Dtos
 {
     public class MeetingResponseDto
     {
-        public string MeetingId { get; set; }
-        public string JoinToken { get; set; }
+        public required Meeting Meeting { get; set; }
+        public required Attendee Attendee { get; set; }
     }
 }

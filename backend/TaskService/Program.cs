@@ -15,6 +15,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddAWSService<IAmazonDynamoDB>();
 builder.Services.AddScoped<ITaskService, TaskService.Services.TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddHttpClient();
 
 
 // JWT settings
