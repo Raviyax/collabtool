@@ -42,5 +42,5 @@ pipelines:
 
             # --- Frontend ---
             - echo "Building and pushing Frontend..."
-            - docker build --file ./frontend/Dockerfile -t ${DOCKERHUB_USERNAME}/collaborationtool-frontend:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/collaborationtool-frontend:latest .
+            - docker build -t ${DOCKERHUB_USERNAME}/collaborationtool-frontend:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/collaborationtool-frontend:latest ./frontend
             - docker push --all-tags ${DOCKERHUB_USERNAME}/collaborationtool-frontend
