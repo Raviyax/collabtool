@@ -62,7 +62,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                 {/* Brand */}
                 <div className="flex items-center justify-center md:justify-start px-4 h-16 font-bold text-xl">
                     <span className={`${sidebarExpanded ? "opacity-100" : "opacity-0"} transition-all duration-300`}>
-                        CollabTool
+                        Team Collaboration Tool
                     </span>
                 </div>
 
