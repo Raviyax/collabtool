@@ -39,3 +39,8 @@ pipelines:
             - echo "Building and pushing TaskService..."
             - docker build --file ./backend/TaskService/Dockerfile -t ${DOCKERHUB_USERNAME}/taskservice:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/taskservice:latest .
             - docker push --all-tags ${DOCKERHUB_USERNAME}/taskservice
+
+            # --- Frontend ---
+            - echo "Building and pushing Frontend..."
+            - docker build --file ./frontend/Dockerfile -t ${DOCKERHUB_USERNAME}/collaborationtool-frontend:${IMAGE_TAG} -t ${DOCKERHUB_USERNAME}/collaborationtool-frontend:latest .
+            - docker push --all-tags ${DOCKERHUB_USERNAME}/collaborationtool-frontend
