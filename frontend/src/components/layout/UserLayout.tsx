@@ -62,7 +62,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                 {/* Brand */}
                 <div className="flex items-center justify-center md:justify-start px-4 h-16 font-bold text-xl">
                     <span className={`${sidebarExpanded ? "opacity-100" : "opacity-0"} transition-all duration-300`}>
-                        CollabTool
+                        Team Collaboration Tool
                     </span>
                 </div>
 
@@ -71,7 +71,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                     <nav className="flex-1 mt-4 flex flex-col gap-1">
                         <SidebarItem icon={<HomeIcon className="w-6 h-6" />} label="Dashboard" href="/user/dashboard" expanded={sidebarExpanded} />
                         <SidebarItem icon={<UserCircleIcon className="w-6 h-6" />} label="Profile" href="/user/profile" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<ClipboardDocumentCheckIcon className="w-6 h-6" />} label="Projects" href="/projects" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<ClipboardDocumentCheckIcon className="w-6 h-6" />} label="Projects" href="/user/projects" expanded={sidebarExpanded} />
                         <SidebarItem icon={<UsersIcon className="w-6 h-6" />} label="Collaboration" href="/collaboration" expanded={sidebarExpanded} />
                         <SidebarItem icon={<VideoCameraIcon className="w-6 h-6" />} label="Meetings" href="/meetings" expanded={sidebarExpanded} />
                         <SidebarItem icon={<BellIcon className="w-6 h-6" />} label="Notifications" href="/notifications" expanded={sidebarExpanded} />

@@ -1,5 +1,8 @@
 using Amazon.DynamoDBv2;
 using TaskService.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,27 @@ builder.Services.AddOpenApi();
 builder.Services.AddAWSService<IAmazonDynamoDB>();
 builder.Services.AddScoped<ITaskService, TaskService.Services.TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddHttpClient();
+
+
+// JWT settings
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var secret = jwtSettings["Secret"];
+var issuer = jwtSettings["Issuer"];
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = issuer,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
+        };
+    });
 
 var app = builder.Build();
 
@@ -23,6 +47,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

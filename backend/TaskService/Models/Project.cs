@@ -2,6 +2,17 @@ using Amazon.DynamoDBv2.DataModel;
 
 namespace TaskService.Models
 {
+    public class ActiveMeetingInfo
+    {
+        [DynamoDBProperty]
+        public string ChimeMeetingId { get; set; } = string.Empty;
+
+        [DynamoDBProperty]
+        public string ApplicationMeetingId { get; set; } = string.Empty; // This will be the ProjectId
+
+        [DynamoDBProperty]
+        public DateTime StartedAt { get; set; } = DateTime.UtcNow;
+    }
     [DynamoDBTable("Projects")]
     public class Project
     {
@@ -22,5 +33,8 @@ namespace TaskService.Models
 
         [DynamoDBProperty]
         public List<string> Members { get; set; } = new List<string>();
+
+        [DynamoDBProperty(AttributeName = "ActiveMeeting")]
+        public ActiveMeetingInfo? ActiveMeeting { get; set; }
     }
 }

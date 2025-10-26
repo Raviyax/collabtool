@@ -1,20 +1,37 @@
+using Amazon.ChimeSDKMeetings;
+using Amazon.Extensions.NETCore.Setup;
+using MeetingService.Data;
+using MeetingService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+
+AWSOptions awsOptions = builder.Configuration.GetAWSOptions();
+builder.Services.AddDefaultAWSOptions(awsOptions);
+builder.Services.AddAWSService<IAmazonChimeSDKMeetings>();
+
+builder.Services.AddSingleton<IMeetingRepository, InMemoryMeetingRepository>();
+builder.Services.AddScoped<IChimeMeetingService, ChimeMeetingService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(
+        policy =>
+        {
+            policy.WithOrigins("*")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+});
+
+builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+// app.UseHttpsRedirection();
 
-app.UseHttpsRedirection();
+app.UseCors();
 
 app.UseAuthorization();
 
