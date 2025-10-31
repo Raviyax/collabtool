@@ -1,4 +1,4 @@
-using AuthService.Data;
+﻿using AuthService.Data;
 using AuthService.DTOs;
 using AuthService.Models;
 using MapsterMapper; 
@@ -36,5 +36,24 @@ namespace AuthService.Services
             _context.SaveChanges();
             return _mapper.Map<UserResponseDto>(user);
         }
+
+        public List<UserResponseDto> GetAllUsers()
+        {
+            var users = _context.Users.ToList();
+
+            return users.Select(u => new UserResponseDto
+            {
+                UserId = u.Id.ToString(), 
+                Username = u.Username,
+                FullName = u.FullName,
+                Email = u.Email,
+                Bio = u.Bio,
+                Department = u.Department,
+                JoinedAt = u.JoinedAt,
+                Role = u.Role.ToString()
+            }).ToList();
+        }
+
+
     }
 }

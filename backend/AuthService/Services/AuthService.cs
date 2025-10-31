@@ -29,7 +29,7 @@ namespace AuthService.Services
         public async Task<AuthResponseDto?> RegisterAsync(RegisterRequestDto request)
         {
             if (_context.Users.Any(u => u.Email == request.Email))
-                return null; // Email already registered
+                return null; 
 
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
             var user = new User

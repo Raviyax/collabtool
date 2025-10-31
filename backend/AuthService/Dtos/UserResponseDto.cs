@@ -1,7 +1,8 @@
-namespace AuthService.DTOs
+﻿namespace AuthService.DTOs
 {
     public class UserResponseDto
     {
+        public string UserId { get; set; } = string.Empty; 
         public string Username { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
