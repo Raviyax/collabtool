@@ -9,10 +9,14 @@ namespace TaskService.Services
     public class ProjectService : IProjectService
     {
         private readonly DynamoDBContext _context;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
 
-        public ProjectService(IAmazonDynamoDB dynamoDb)
+        public ProjectService(IAmazonDynamoDB dynamoDb, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _context = new DynamoDBContext(dynamoDb);
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async System.Threading.Tasks.Task<IEnumerable<Project>> GetProjectsByUserAsync(string userId)
@@ -96,6 +100,99 @@ namespace TaskService.Services
             var conditions = new List<ScanCondition>();
             var allProjects = await _context.ScanAsync<Project>(conditions).GetRemainingAsync();
             return allProjects;
+        }
+
+        public async Task<MeetingJoinInfo?> StartMeetingAsync(string projectId, string userId, string userName)
+        {
+            var project = await _context.LoadAsync<Project>(projectId);
+            if (project == null || !project.Members.Contains(userId))
+            {
+                return null;
+            }
+
+            if (project.ActiveMeeting != null)
+            {
+
+                return await JoinMeetingAsync(projectId, userId, userName);
+            }
+
+
+            var meetingServiceUrl = _configuration["ServiceUrls:MeetingService"];
+            var httpClient = _httpClientFactory.CreateClient();
+
+            var requestBody = new { meetingName = projectId, attendeeName = userName };
+            var response = await httpClient.PostAsJsonAsync($"{meetingServiceUrl}/api/meetings/join", requestBody);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var joinInfo = await response.Content.ReadFromJsonAsync<MeetingJoinInfo>();
+            if (joinInfo == null) return null;
+
+            project.ActiveMeeting = new ActiveMeetingInfo
+            {
+                ChimeMeetingId = joinInfo.Meeting.MeetingId,
+                ApplicationMeetingId = joinInfo.Meeting.ExternalMeetingId
+            };
+
+            await _context.SaveAsync(project);
+
+            return joinInfo;
+        }
+
+        public async Task<MeetingJoinInfo?> JoinMeetingAsync(string projectId, string userId, string userName)
+        {
+            var project = await _context.LoadAsync<Project>(projectId);
+            if (project == null || !project.Members.Contains(userId))
+            {
+                return null;
+            }
+
+            if (project.ActiveMeeting == null)
+            {
+
+                return null;
+            }
+
+
+            var meetingServiceUrl = _configuration["ServiceUrls:MeetingService"];
+            var httpClient = _httpClientFactory.CreateClient();
+
+
+            var requestBody = new { meetingName = projectId, attendeeName = userName };
+            var response = await httpClient.PostAsJsonAsync($"{meetingServiceUrl}/api/meetings/join", requestBody);
+
+            if (!response.IsSuccessStatusCode) return null;
+
+            return await response.Content.ReadFromJsonAsync<MeetingJoinInfo>();
+        }
+
+        public async Task<bool> EndMeetingAsync(string projectId, string userId)
+        {
+            var project = await _context.LoadAsync<Project>(projectId);
+            if (project == null || !project.Members.Contains(userId))
+            {
+                return false;
+            }
+
+            if (project.ActiveMeeting == null)
+            {
+                return true;
+            }
+
+
+            var meetingServiceUrl = _configuration["ServiceUrls:MeetingService"];
+            var httpClient = _httpClientFactory.CreateClient();
+
+            var response = await httpClient.DeleteAsync($"{meetingServiceUrl}/api/meetings/{projectId}");
+
+
+            project.ActiveMeeting = null;
+            await _context.SaveAsync(project);
+
+            return true;
         }
     }
 }

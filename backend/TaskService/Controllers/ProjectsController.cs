@@ -79,5 +79,28 @@ namespace TaskService.Controllers
             var projects = await _projectService.GetAllProjectsAsync();
             return Ok(projects);
         }
+
+        [HttpPost("{id}/meetings/start")]
+        public async Task<ActionResult<MeetingJoinInfo>> StartMeeting(string id, [FromBody] MeetingRequestDto request)
+        {
+            var joinInfo = await _projectService.StartMeetingAsync(id, request.UserId, request.UserName);
+            if (joinInfo == null)
+            {
+                return BadRequest("Failed to start or join meeting. Ensure you are a member of this project.");
+            }
+            return Ok(joinInfo);
+        }
+
+
+        [HttpDelete("{id}/meetings")]
+        public async Task<IActionResult> EndMeeting(string id, [FromBody] MeetingRequestDto request)
+        {
+            var success = await _projectService.EndMeetingAsync(id, request.UserId);
+            if (!success)
+            {
+                return BadRequest("Failed to end meeting.");
+            }
+            return NoContent();
+        }
     }
 }

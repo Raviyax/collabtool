@@ -1,7 +1,7 @@
 {
   "Routes": [
     {
-      // tasks controller
+
       "DownstreamPathTemplate": "/api/taskservice/tasks/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
@@ -18,7 +18,7 @@
       }
     },
     {
-      // projects controller
+
       "DownstreamPathTemplate": "/api/taskservice/projects/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
@@ -35,7 +35,7 @@
       }
     },
     {
-      // auth controller
+
       "DownstreamPathTemplate": "/api/auth/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
@@ -48,7 +48,7 @@
       "UpstreamHttpMethod": [ "GET", "POST" ,"OPTIONS"]
     },
     {
-      // profile controller
+
       "DownstreamPathTemplate": "/api/profile/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
