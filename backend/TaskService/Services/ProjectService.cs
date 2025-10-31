@@ -1,4 +1,4 @@
-using Amazon.DynamoDBv2;
+﻿using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.DataModel;
 using Amazon.DynamoDBv2.DocumentModel;
 using TaskService.Models;
@@ -48,7 +48,7 @@ namespace TaskService.Services
                 Name = request.Name,
                 Description = request.Description,
                 CreatedBy = request.CreatedBy,
-                Members = new List<string> { request.CreatedBy }
+                Members = request.Members?.Any() == true ? request.Members : new List<string> { request.CreatedBy }
             };
 
             await _context.SaveAsync(project);

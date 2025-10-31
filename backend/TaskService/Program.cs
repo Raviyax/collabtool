@@ -6,17 +6,15 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services to the container
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
-// Configure AWS DynamoDB 
-
+// Configure AWS DynamoDB
 builder.Services.AddAWSService<IAmazonDynamoDB>();
 builder.Services.AddScoped<ITaskService, TaskService.Services.TaskService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddHttpClient();
-
 
 // JWT settings
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -37,15 +35,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+// Configure CORS
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(); 
 
 app.UseAuthentication();
 app.UseAuthorization();
