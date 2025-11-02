@@ -65,9 +65,6 @@ pipelines:
                 
                 echo "Logged into remote server. Changing to app directory."
                 cd /home/'${SSH_USER}'/app
-
-                echo "Logging into Docker Hub on remote server..."
-                echo "'"$DOCKERHUB_PASSWORD"'" | sudo docker login --username "'"$DOCKERHUB_USERNAME"'" --password-stdin
                 
                 echo "Pulling the latest images..."
                 sudo docker-compose --env-file ./.env pull
