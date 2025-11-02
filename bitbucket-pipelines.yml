@@ -60,7 +60,7 @@ pipelines:
             # 2. Execute deployment commands on the remote server
             - echo "Executing deployment script on remote server..."
             - |
-              ssh ${SSH_USER}@${SSH_HOST} '
+              ssh ${SSH_USER}@${SSH_HOST} "
                 set -e
                 
                 echo "Logged into remote server. Changing to app directory."
@@ -80,4 +80,4 @@ pipelines:
                 
                 echo "Deployment successful!"
 
-              '
+              "
