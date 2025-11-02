@@ -1,0 +1,9 @@
+api.collabtool.raviyax.dpdns.org {
+    reverse_proxy apigatewayservice:8888
+    tls raviyax@raviyax.dpdns.org
+}
+
+collabtool.raviyax.dpdns.org {
+    reverse_proxy collaborationtoolfrontend:3000
+    tls raviyax@raviyax.dpdns.org
+}

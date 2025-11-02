@@ -11,8 +11,6 @@ services:
       - TASK_SERVICE_HOST=${TASK_SERVICE_HOST}
     networks:
       - collaborationtool
-    ports:
-      - "5000:8888"
     depends_on:
       - authservice
       - meetingservice
@@ -58,8 +56,6 @@ services:
     container_name: collaborationtoolfrontend
     image: raviyax/collaborationtool-frontend:latest
     restart: always
-    ports:
-      - "3000:3000"
     environment:
       - BACKEND_URL=${BACKEND_URL}
     networks:
@@ -67,7 +63,28 @@ services:
     depends_on:
       - apigatewayservice
 
+  caddy:
+    container_name: caddy
+    image: caddy:latest
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - collaborationtool
+    depends_on:
+      - collaborationtoolfrontend
+      - apigatewayservice
+
 
 networks:
   collaborationtool:
     driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

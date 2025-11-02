@@ -50,38 +50,38 @@ pipelines:
           image: alpine:latest
           script:
             - apk add --no-cache openssh-client
-            # 1. Setup SSH Key (This now uses your new passphrase-less key)
+            # 1. Setup SSH Key
             - echo "Setting up SSH..."
             - mkdir -p ~/.ssh
             - echo $SSH_KEY | base64 -d > ~/.ssh/id_rsa
             - chmod 600 ~/.ssh/id_rsa
             
-            # 2. Securely copy the docker-compose.yml and .env file to the remote server
+            # 2. Securely copy files, disabling strict host key checking
             - echo "Copying files to remote server..."
-            - scp -i ~/.ssh/id_rsa docker-compose.yml ${SSH_USER}@${SSH_HOST}:/home/${SSH_USER}/app/docker-compose.yml
-            # CHANGED: Copy the existing .env file from the repo artifacts instead of generating one
-            - scp -i ~/.ssh/id_rsa .env ${SSH_USER}@${SSH_HOST}:/home/${SSH_USER}/app/.env
-            
+            - scp -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa docker-compose.yml ${SSH_USER}@${SSH_HOST}:/home/${SSH_USER}/app/docker-compose.yml
+            - scp -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa .env ${SSH_USER}@${SSH_HOST}:/home/${SSH_USER}/app/.env
+            - scp -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ./Caddyfile ${SSH_USER}@${SSH_HOST}:/home/${SSH_USER}/app/Caddyfile
+
             # 3. Execute deployment commands on the remote server
             - echo "Executing deployment script on remote server..."
             - |
-              ssh -i ~/.ssh/id_rsa ${SSH_USER}@${SSH_HOST} '
+              ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${SSH_USER}@${SSH_HOST} '
                 set -e
                 
                 echo "Logged into remote server. Changing to app directory."
                 cd /home/'${SSH_USER}'/app
 
                 echo "Logging into Docker Hub on remote server..."
-                docker login --username "'"$DOCKERHUB_USERNAME"'" --password "'"$DOCKERHUB_PASSWORD"'"
+                # IMPROVED: Use --password-stdin for better security
+                echo "'"$DOCKERHUB_PASSWORD"'" | sudo docker login --username "'"$DOCKERHUB_USERNAME"'" --password-stdin
                 
-                # The --env-file flag tells compose where to find the variables
                 echo "Pulling the latest images..."
-                docker-compose --env-file ./.env pull
+                sudo docker-compose --env-file ./.env pull
                 
                 echo "Stopping and restarting services with new images..."
-                docker-compose --env-file ./.env up -d --remove-orphans
+                sudo docker-compose --env-file ./.env up -d --remove-orphans
                 
                 echo "Cleaning up old, unused Docker images..."
-                docker image prune -f
+                sudo docker image prune -f
                 
                 echo "Deployment successful!"
