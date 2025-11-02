@@ -1,25 +1,31 @@
 {
   "format": 1,
   "restore": {
-    "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj": {}
+    "C:\\Users\\nimsara.zoysa\\OneDrive - VitalHub Corp\\Desktop\\Collabaration Tool\\backend\\taskservice\\TaskService.csproj": {}
   },
   "projects": {
-    "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj": {
+    "C:\\Users\\nimsara.zoysa\\OneDrive - VitalHub Corp\\Desktop\\Collabaration Tool\\backend\\taskservice\\TaskService.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj",
+        "projectUniqueName": "C:\\Users\\nimsara.zoysa\\OneDrive - VitalHub Corp\\Desktop\\Collabaration Tool\\backend\\taskservice\\TaskService.csproj",
         "projectName": "TaskService",
-        "projectPath": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/TaskService.csproj",
-        "packagesPath": "/home/raviyax/.nuget/packages/",
-        "outputPath": "/home/raviyax/projects/vitalhub/collaboration-tool/backend/TaskService/obj/",
+        "projectPath": "C:\\Users\\nimsara.zoysa\\OneDrive - VitalHub Corp\\Desktop\\Collabaration Tool\\backend\\taskservice\\TaskService.csproj",
+        "packagesPath": "C:\\Users\\nimsara.zoysa\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\nimsara.zoysa\\OneDrive - VitalHub Corp\\Desktop\\Collabaration Tool\\backend\\taskservice\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "/home/raviyax/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\nimsara.zoysa\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -38,19 +44,27 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.100"
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "AWSSDK.Core": {
+              "target": "Package",
+              "version": "[3.7.300, )"
+            },
             "AWSSDK.DynamoDBv2": {
               "target": "Package",
-              "version": "[3.7.400.44, )"
+              "version": "[3.7.300, )"
             },
             "AWSSDK.Extensions.NETCore.Setup": {
               "target": "Package",
-              "version": "[3.7.301, )"
+              "version": "[3.7.300, )"
+            },
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[9.0.10, )"
             },
             "Microsoft.AspNetCore.Authentication": {
               "target": "Package",
@@ -64,9 +78,15 @@
               "target": "Package",
               "version": "[9.0.9, )"
             },
+<<<<<<< Updated upstream
             "System.IdentityModel.Tokens.Jwt": {
               "target": "Package",
               "version": "[8.14.0, )"
+=======
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+>>>>>>> Stashed changes
             }
           },
           "imports": [
@@ -80,12 +100,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[9.0.9, 9.0.9]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -94,7 +108,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/9.0.110/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

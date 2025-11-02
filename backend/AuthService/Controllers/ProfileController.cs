@@ -40,5 +40,13 @@ namespace AuthService.Controllers
 
             return Ok(new { message = "Profile updated successfully", user = updatedUser });
         }
+        [HttpGet("all")]
+        public IActionResult GetAllUsers()
+        {
+            var users = _profileService.GetAllUsers();
+            return Ok(users);
+        }
+
+
     }
 }
