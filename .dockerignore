@@ -1,0 +1,10 @@
+# .dockerignore
+
+# Ignore all bin and obj folders from all projects
+**/bin
+**/obj
+
+# Optional: Ignore other development-specific folders
+.vs
+.vscode
+node_modules
