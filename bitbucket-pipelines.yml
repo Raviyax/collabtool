@@ -70,10 +70,10 @@ pipelines:
                 echo "$DOCKERHUB_PASSWORD" | sudo docker login --username "$DOCKERHUB_USERNAME" --password-stdin
                 
                 echo "Pulling the latest images..."
-                sudo docker-compose --env-file ./.env pull
+                sudo docker compose --env-file ./.env pull
                 
                 echo "Stopping and restarting services with new images..."
-                sudo docker-compose --env-file ./.env up -d --remove-orphans
+                sudo docker compose --env-file ./.env up -d --remove-orphans
                 
                 echo "Cleaning up old, unused Docker images..."
                 sudo docker image prune -f
