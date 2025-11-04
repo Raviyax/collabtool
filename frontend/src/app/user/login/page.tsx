@@ -9,60 +9,60 @@ import { useLogin } from "@/hooks/useLogin";
 import { getToken } from "@/lib/auth";
 
 export default function LoginPage() {
-    const { form, loading, error, handleChange, handleSubmit } = useLogin();
-    const router = useRouter();
+  const { form, loading, error, handleChange, handleSubmit } = useLogin();
+  const router = useRouter();
 
-    useEffect(() => {
-        if (getToken()) {
-            router.push("/user/dashboard");
-        }
-    }, [router]);
+  useEffect(() => {
+    if (getToken()) {
+      router.push("/user/dashboard");
+    }
+  }, [router]);
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <div className="max-w-md w-full bg-white rounded border border-gray-200 shadow-sm p-8">
-                <div className="text-center mb-8">
-                    <h1 className="text-2xl font-semibold text-gray-900 mb-2">Log in to CollabTool</h1>
-                    <p className="text-sm text-gray-600">Enter your credentials to continue</p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <InputField
-                        icon={<AtSymbolIcon className="w-5 h-5 text-gray-400" />}
-                        label="Email"
-                        name="email"
-                        type="email"
-                        value={form.email}
-                        onChange={handleChange}
-                    />
-
-                    <InputField
-                        icon={<LockClosedIcon className="w-5 h-5 text-gray-400" />}
-                        label="Password"
-                        name="password"
-                        type="password"
-                        value={form.password}
-                        onChange={handleChange}
-                    />
-
-                    {error && <p className="text-red-600 text-sm">{error}</p>}
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition text-sm font-medium disabled:opacity-50"
-                    >
-                        {loading ? "Logging in..." : "Log in"}
-                    </button>
-                </form>
-
-                <p className="text-gray-600 text-sm mt-6 text-center">
-                    Don't have an account?{" "}
-                    <Link href="/user/register" className="text-blue-600 hover:underline font-medium">
-                        Sign up
-                    </Link>
-                </p>
-            </div>
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#f4f5f7] px-4">
+      <div className="max-w-md w-full bg-white rounded border border-[#dfe1e6] shadow-sm p-8">
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-semibold text-[#172b4d] mb-2">Log in to CollabTool</h1>
+          <p className="text-sm text-[#5e6c84]">Enter your credentials to continue</p>
         </div>
-    );
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <InputField
+            icon={<AtSymbolIcon className="w-5 h-5 text-[#5e6c84]" />}
+            label="Email"
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={handleChange}
+          />
+
+          <InputField
+            icon={<LockClosedIcon className="w-5 h-5 text-[#5e6c84]" />}
+            label="Password"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={handleChange}
+          />
+
+          {error && <p className="text-[#de350b] text-sm">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#0052cc] text-white py-2 rounded hover:bg-[#0747a6] transition text-sm font-medium disabled:opacity-50"
+          >
+            {loading ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+
+        <p className="text-[#5e6c84] text-sm mt-6 text-center">
+          Don't have an account?{" "}
+          <Link href="/user/register" className="text-[#0052cc] hover:underline font-medium">
+            Sign up
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
 }

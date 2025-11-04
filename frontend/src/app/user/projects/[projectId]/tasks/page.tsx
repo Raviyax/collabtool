@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import UserLayout from "@/components/layout/UserLayout";
 import { useTasks } from "@/hooks/useTasks";
+import { useProjects } from "@/hooks/useProjects";
 import { Task } from "@/types";
 import { normalizeStatus } from "@/utils/helpers";
-import Card, { CardHeader } from "@/components/ui/Card";
+import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
@@ -18,13 +19,25 @@ export default function ProjectTasksPage() {
   const { projectId } = useParams();
   const router = useRouter();
   const { tasks, loading, error, fetchTasksByProject } = useTasks();
+  const { fetchProjectsByUser } = useProjects();
   const [projectTasks, setProjectTasks] = useState<Task[]>([]);
+  const [projectName, setProjectName] = useState("Project");
 
   useEffect(() => {
-    const loadTasks = async () => {
+    const loadData = async () => {
       if (!projectId) return;
 
       const projectIdStr = Array.isArray(projectId) ? projectId[0] : projectId;
+      
+      // Fetch project name
+      const projects = await fetchProjectsByUser();
+      const project = projects.find(p => p.projectId === projectIdStr);
+      if (project) {
+        const truncated = project.name.length > 30 ? project.name.substring(0, 30) + "..." : project.name;
+        setProjectName(truncated);
+      }
+
+      // Fetch tasks
       const data = await fetchTasksByProject(projectIdStr);
       if (!data) return;
 
@@ -43,7 +56,7 @@ export default function ProjectTasksPage() {
       setProjectTasks(uniqueTasks);
     };
 
-    loadTasks();
+    loadData();
   }, [projectId]);
 
   const handleAddTask = () => {
@@ -52,19 +65,19 @@ export default function ProjectTasksPage() {
 
   return (
     <UserLayout>
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="p-6">
         <div className="max-w-7xl mx-auto">
           <Breadcrumb items={[
             { label: "Projects", href: "/user/projects" },
-            { label: "Project", href: `/user/projects/${projectId}` },
+            { label: projectName, href: `/user/projects/${projectId}` },
             { label: "Tasks" }
           ]} />
 
           <Card className="p-6 mb-6">
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <h1 className="text-2xl font-semibold text-gray-900 mb-2">Project Tasks</h1>
-                <p className="text-gray-600">Manage and track all tasks for this project</p>
+                <h1 className="text-2xl font-semibold text-[#172b4d] mb-2">Project Tasks</h1>
+                <p className="text-[#5e6c84]">Manage and track all tasks for this project</p>
               </div>
               <Button onClick={handleAddTask}>Create task</Button>
             </div>
