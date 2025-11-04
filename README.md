@@ -3,7 +3,7 @@
 A full-stack training project to build a **Team Collaboration Tool** that helps teams collaborate, manage projects, track tasks, and host real-time meetings - all powered by modern web technologies and AWS cloud services.
 
 ## Features
-
+- Notification Using Lambda
 - User authentication and profile management
 - Project and task management (create, update, complete)
 - Real-time meetings using Amazon Chime SDK
@@ -13,3 +13,4 @@ A full-stack training project to build a **Team Collaboration Tool** that helps 
 - PostgreSQL for user data
 - DynamoDB for project and task storage
 - CI/CD using Bitbucket Pipelines
+-- 
