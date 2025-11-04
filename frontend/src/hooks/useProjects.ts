@@ -5,43 +5,76 @@ import { jwtDecode } from "jwt-decode";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
 
+
+
+interface ActiveMeeting {
+  chimeMeetingId: string;
+  applicationMeetingId: string;
+}
+
 // Project type
 export interface Project {
-    projectId: string;
-    name: string;
-    description?: string;
-    createdBy: string;
-    members: {
-        userId: string;
-        username: string;
-        email: string;
-    }[];
+  projectId: string;
+  name: string;
+  description?: string;
+  createdBy: string;
+  members: {
+    userId: string;
+    username: string;
+    email: string;
+  }[];
+  activeMeeting?: ActiveMeeting | null;
 }
 
 // Frontend User type
 export interface User {
-    userId: string;
-    username: string;
-    name: string;
-    email: string;
+  userId: string;
+  username: string;
+  name: string;
+  email: string;
 }
+
+// Type for the response from the Meeting Service API
+export interface MeetingJoinInfo {
+    meeting: {
+        meetingId: string;
+        externalMeetingId: string;
+        mediaPlacement: {
+            audioHostUrl: string;
+            audioFallbackUrl: string;
+            screenDataUrl: string;
+            screenSharingUrl: string;
+            screenViewingUrl: string;
+            signalingUrl: string;
+            turnControlUrl: string;
+        };
+    };
+    attendee: {
+        attendeeId: string;
+        externalUserId: string;
+        joinToken: string;
+    };
+}
+
 
 // API response for users
 type ApiUser = {
-    userId: string;
-    username: string;
-    fullName?: string;
-    name?: string;
-    email: string;
+  userId: string;
+  username: string;
+  fullName?: string;
+  name?: string;
+  email: string;
 };
 
 // JWT payload type
 type JwtPayload = {
-    nameid: string;
-    name: string;
-    email: string;
-    role: string;
+  nameid: string;
+  name: string;
+  email: string;
+  role: string;
 };
+
+
 
 export function useProjects() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -64,8 +97,8 @@ export function useProjects() {
     const handleError = (err: unknown, fallback = "Something went wrong") => {
         let message = fallback;
         if (typeof err === "object" && err !== null) {
-            const axiosError = err as { response?: { data?: { message?: string } } };
-            message = axiosError.response?.data?.message || message;
+            const axiosError = err as { response?: { data?: { message?: string, title?: string } } };
+            message = axiosError.response?.data?.message || axiosError.response?.data?.title || message;
         }
         setError(message);
         return message;
@@ -90,9 +123,11 @@ export function useProjects() {
             const res = await api.get<Project[]>(`/taskservice/projects/user/${user.id}`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
-
-            setProjects(res.data ?? []);
-            return res.data ?? [];
+            
+            // The response already includes the activeMeeting field from the backend
+            const projectsData = res.data ?? [];
+            setProjects(projectsData);
+            return projectsData;
         } catch (err) {
             handleError(err, "Failed to fetch projects");
             return [];
@@ -121,7 +156,7 @@ export function useProjects() {
 
                 const res = await api.post<Project>(
                     "/taskservice/projects",
-                    { ...data, createdBy: user.id, members: data.members ?? [] },
+                    { ...data, createdBy: user.id, members: data.members?.map(m => m.userId) ?? [] },
                     { headers: { Authorization: `Bearer ${token}` } }
                 );
 
@@ -194,6 +229,31 @@ export function useProjects() {
         }
     }, []);
 
+    const startOrJoinMeeting = useCallback(
+        async (projectId: string): Promise<MeetingJoinInfo | null> => {
+            setError("");
+            try {
+                const token = getToken();
+                if (!token) {
+                    logout();
+                    return null;
+                }
+
+                const res = await api.post<MeetingJoinInfo>(
+                    `/taskservice/projects/${projectId}/meetings/start`,
+                    {},
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+                
+                return res.data;
+            } catch (err) {
+                throw new Error(handleError(err, "Failed to start or join the meeting"));
+            }
+        },
+        []
+    );
+
+
     return {
         projects,
         users,
@@ -203,5 +263,6 @@ export function useProjects() {
         createProject,
         deleteProject,
         fetchUsers,
+        startOrJoinMeeting, // Expose the new function
     };
 }

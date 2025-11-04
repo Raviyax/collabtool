@@ -43,12 +43,15 @@ namespace TaskService.Services
 
         public async System.Threading.Tasks.Task<Project> CreateProjectAsync(CreateProjectRequest request)
         {
+            var members = request.Members?.Where(m => !string.IsNullOrEmpty(m)).ToList() ?? new List<string>();
+
+
             var project = new Project
             {
                 Name = request.Name,
-                Description = request.Description,
+                Description = request.Description ?? string.Empty,
                 CreatedBy = request.CreatedBy,
-                Members = request.Members?.Any() == true ? request.Members : new List<string> { request.CreatedBy }
+                Members = members
             };
 
             await _context.SaveAsync(project);
@@ -104,9 +107,13 @@ namespace TaskService.Services
 
         public async Task<MeetingJoinInfo?> StartMeetingAsync(string projectId, string userId, string userName)
         {
+
             var project = await _context.LoadAsync<Project>(projectId);
+
+
             if (project == null || !project.Members.Contains(userId))
             {
+
                 return null;
             }
 
@@ -116,12 +123,13 @@ namespace TaskService.Services
                 return await JoinMeetingAsync(projectId, userId, userName);
             }
 
-
             var meetingServiceUrl = _configuration["ServiceUrls:MeetingService"];
-            var httpClient = _httpClientFactory.CreateClient();
 
+            var httpClient = _httpClientFactory.CreateClient();
             var requestBody = new { meetingName = projectId, attendeeName = userName };
+
             var response = await httpClient.PostAsJsonAsync($"{meetingServiceUrl}/api/meetings/join", requestBody);
+
 
             if (!response.IsSuccessStatusCode)
             {
@@ -129,7 +137,10 @@ namespace TaskService.Services
             }
 
             var joinInfo = await response.Content.ReadFromJsonAsync<MeetingJoinInfo>();
+
+
             if (joinInfo == null) return null;
+
 
             project.ActiveMeeting = new ActiveMeetingInfo
             {
@@ -137,10 +148,12 @@ namespace TaskService.Services
                 ApplicationMeetingId = joinInfo.Meeting.ExternalMeetingId
             };
 
+
             await _context.SaveAsync(project);
 
             return joinInfo;
         }
+
 
         public async Task<MeetingJoinInfo?> JoinMeetingAsync(string projectId, string userId, string userName)
         {

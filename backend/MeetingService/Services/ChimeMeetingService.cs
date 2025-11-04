@@ -58,8 +58,28 @@ namespace MeetingService.Services
 
             return new MeetingResponseDto
             {
-                Meeting = meeting,
-                Attendee = createAttendeeResponse.Attendee
+                Meeting = new MeetingDto
+                {
+                    MeetingId = meeting.MeetingId,
+                    ExternalMeetingId = meeting.ExternalMeetingId,
+                    MediaRegion = meeting.MediaRegion,
+                    MediaPlacement = new MediaPlacementDto
+                    {
+                        AudioHostUrl = meeting.MediaPlacement.AudioHostUrl,
+                        AudioFallbackUrl = meeting.MediaPlacement.AudioFallbackUrl,
+                        ScreenDataUrl = meeting.MediaPlacement.ScreenDataUrl,
+                        ScreenSharingUrl = meeting.MediaPlacement.ScreenSharingUrl,
+                        ScreenViewingUrl = meeting.MediaPlacement.ScreenViewingUrl,
+                        SignalingUrl = meeting.MediaPlacement.SignalingUrl,
+                        TurnControlUrl = meeting.MediaPlacement.TurnControlUrl
+                    }
+                },
+                Attendee = new AttendeeDto
+                {
+                    AttendeeId = createAttendeeResponse.Attendee.AttendeeId,
+                    ExternalUserId = createAttendeeResponse.Attendee.ExternalUserId,
+                    JoinToken = createAttendeeResponse.Attendee.JoinToken
+                }
             };
         }
 

@@ -17,7 +17,19 @@ namespace TaskService.Dtos
     {
         public string MeetingId { get; set; } = string.Empty;
         public string ExternalMeetingId { get; set; } = string.Empty;
+        public MediaPlacementInfo MediaPlacement { get; set; } = new();
+        public string MediaRegion { get; set; } = string.Empty;
+    }
 
+    public class MediaPlacementInfo
+    {
+        public string AudioHostUrl { get; set; } = string.Empty;
+        public string AudioFallbackUrl { get; set; } = string.Empty;
+        public string ScreenDataUrl { get; set; } = string.Empty;
+        public string ScreenSharingUrl { get; set; } = string.Empty;
+        public string ScreenViewingUrl { get; set; } = string.Empty;
+        public string SignalingUrl { get; set; } = string.Empty;
+        public string TurnControlUrl { get; set; } = string.Empty;
     }
 
     public class AttendeeInfo
