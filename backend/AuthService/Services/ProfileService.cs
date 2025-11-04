@@ -1,14 +1,15 @@
 ﻿using AuthService.Data;
 using AuthService.DTOs;
-using AuthService.Models;
-using MapsterMapper; 
+using MapsterMapper;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace AuthService.Services
 {
-    public class ProfileService
+    public class ProfileService : IProfileService
     {
         private readonly AuthDbContext _context;
-        private readonly IMapper _mapper; 
+        private readonly IMapper _mapper;
 
         public ProfileService(AuthDbContext context, IMapper mapper)
         {
@@ -43,7 +44,7 @@ namespace AuthService.Services
 
             return users.Select(u => new UserResponseDto
             {
-                UserId = u.Id.ToString(), 
+                UserId = u.Id.ToString(),
                 Username = u.Username,
                 FullName = u.FullName,
                 Email = u.Email,
@@ -56,7 +57,9 @@ namespace AuthService.Services
 
         public List<UserResponseDto> GetUsersByIds(List<string> userIds)
         {
-            var ids = userIds.Select(id => int.TryParse(id, out var intId) ? intId : 0).Where(id => id > 0).ToList();
+            var ids = userIds.Select(id => int.TryParse(id, out var intId) ? intId : 0)
+                             .Where(id => id > 0)
+                             .ToList();
             var users = _context.Users.Where(u => ids.Contains(u.Id)).ToList();
 
             return users.Select(u => new UserResponseDto
