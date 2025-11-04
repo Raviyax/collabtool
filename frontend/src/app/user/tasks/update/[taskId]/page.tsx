@@ -91,7 +91,7 @@ export default function UpdateTaskPage() {
         return (
             <UserLayout>
                 <div className="flex items-center justify-center p-8">
-                    <p className="text-gray-500">Loading task details...</p>
+                    <p className="text-gray-700">Loading task details...</p>
                 </div>
             </UserLayout>
         );
@@ -109,93 +109,91 @@ export default function UpdateTaskPage() {
 
     return (
         <UserLayout>
-            <div className="p-6">
-                <div className="max-w-2xl mx-auto">
-                    <div className="mb-4 text-sm text-gray-600">
-                        <Link href="/user/tasks" className="hover:text-blue-600">Tasks</Link>
+            <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-6">
+                <div className="w-full max-w-2xl bg-white shadow-md rounded-2xl p-8">
+                    {/* Breadcrumb */}
+                    <div className="mb-6 text-sm text-gray-500">
+                        <Link href="/user/tasks" className="hover:text-gray-900 font-medium">
+                            Tasks
+                        </Link>
                         <span className="mx-2">/</span>
-                        <span className="text-gray-900 font-medium">Update Task</span>
+                        <span className="text-gray-900 font-semibold">Update Task</span>
                     </div>
 
-                    <h1 className="text-2xl font-semibold text-gray-800 mb-6">Update Task</h1>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-8">Update Task</h1>
 
-                    <div className="bg-white rounded border border-gray-200 p-6">
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Title
-                                </label>
-                                <input
-                                    type="text"
-                                    name="title"
-                                    value={task.title}
-                                    onChange={handleChange}
-                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-                                    required
-                                />
-                            </div>
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Title */}
+                        <div>
+                            <label className="block text-gray-900 font-medium mb-2">Title</label>
+                            <input
+                                type="text"
+                                name="title"
+                                value={task.title}
+                                onChange={handleChange}
+                                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700"
+                                required
+                            />
+                        </div>
 
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Description
-                                </label>
-                                <textarea
-                                    name="description"
-                                    value={task.description}
-                                    onChange={handleChange}
-                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500 resize-none"
-                                    rows={4}
-                                    required
-                                />
-                            </div>
+                        {/* Description */}
+                        <div>
+                            <label className="block text-gray-900 font-medium mb-2">Description</label>
+                            <textarea
+                                name="description"
+                                value={task.description}
+                                onChange={handleChange}
+                                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700 resize-none"
+                                rows={5}
+                                required
+                            />
+                        </div>
 
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Assignee
-                                </label>
-                                <input
-                                    type="text"
-                                    name="assignee"
-                                    value={task.assignee}
-                                    onChange={handleChange}
-                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-                                    required
-                                />
-                            </div>
+                        {/* Assignee */}
+                        <div>
+                            <label className="block text-gray-900 font-medium mb-2">Assignee</label>
+                            <input
+                                type="text"
+                                name="assignee"
+                                value={task.assignee}
+                                onChange={handleChange}
+                                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700"
+                                required
+                            />
+                        </div>
 
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Status
-                                </label>
-                                <select
-                                    name="status"
-                                    value={task.status}
-                                    onChange={handleChange}
-                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-                                >
-                                    <option value="Pending">To Do</option>
-                                    <option value="InProgress">In Progress</option>
-                                    <option value="Completed">Done</option>
-                                </select>
-                            </div>
+                        {/* Status */}
+                        <div>
+                            <label className="block text-gray-900 font-medium mb-2">Status</label>
+                            <select
+                                name="status"
+                                value={task.status}
+                                onChange={handleChange}
+                                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700"
+                            >
+                                <option value="Pending">To Do</option>
+                                <option value="InProgress">In Progress</option>
+                                <option value="Completed">Done</option>
+                            </select>
+                        </div>
 
-                            <div className="flex gap-2 pt-4">
-                                <button
-                                    type="submit"
-                                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium"
-                                >
-                                    Save Changes
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => router.push("/user/tasks")}
-                                    className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded text-sm font-medium"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                        {/* Buttons */}
+                        <div className="flex gap-4 pt-4">
+                            <button
+                                type="submit"
+                                className="flex-1 bg-gray-900 hover:bg-gray-800 text-white font-semibold py-3 rounded-xl transition-all"
+                            >
+                                Save Changes
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => router.push("/user/tasks")}
+                                className="flex-1 border border-gray-300 hover:bg-gray-100 text-gray-900 font-semibold py-3 rounded-xl transition-all"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </UserLayout>
