@@ -47,6 +47,11 @@ namespace AuthService.Controllers
             return Ok(users);
         }
 
-
+        [HttpPost("by-ids")]
+        public IActionResult GetUsersByIds([FromBody] List<string> userIds)
+        {
+            var users = _profileService.GetUsersByIds(userIds);
+            return Ok(users);
+        }
     }
 }

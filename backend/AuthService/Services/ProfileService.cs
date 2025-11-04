@@ -54,6 +54,22 @@ namespace AuthService.Services
             }).ToList();
         }
 
+        public List<UserResponseDto> GetUsersByIds(List<string> userIds)
+        {
+            var ids = userIds.Select(id => int.TryParse(id, out var intId) ? intId : 0).Where(id => id > 0).ToList();
+            var users = _context.Users.Where(u => ids.Contains(u.Id)).ToList();
 
+            return users.Select(u => new UserResponseDto
+            {
+                UserId = u.Id.ToString(),
+                Username = u.Username,
+                FullName = u.FullName,
+                Email = u.Email,
+                Bio = u.Bio,
+                Department = u.Department,
+                JoinedAt = u.JoinedAt,
+                Role = u.Role.ToString()
+            }).ToList();
+        }
     }
 }

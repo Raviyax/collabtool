@@ -58,7 +58,7 @@
         }
       ],
       "UpstreamPathTemplate": "/api/profile/{everything}",
-      "UpstreamHttpMethod": [ "GET", "PUT", "OPTIONS" ],
+      "UpstreamHttpMethod": [ "GET", "PUT", "OPTIONS","POST", "DELETE" ],
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer",
         "AllowedScopes": []

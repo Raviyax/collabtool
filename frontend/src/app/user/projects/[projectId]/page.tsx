@@ -1,76 +1,64 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation"; // Import useRouter for redirection
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { motion } from "framer-motion";
 import UserLayout from "@/components/layout/UserLayout";
 import { useProjects, Project } from "@/hooks/useProjects";
+import api from "@/lib/api";
+import { getToken } from "@/lib/auth";
 
 type LocalProject = Project & { activeMeeting?: any };
+
+interface MemberDetail {
+  userId: string;
+  username: string;
+  fullName: string;
+  email: string;
+}
 
 export default function ProjectViewPage() {
   const { projectId } = useParams();
   const router = useRouter();
   const { fetchProjectsByUser, startOrJoinMeeting, loading } = useProjects();
   const [project, setProject] = useState<LocalProject | null>(null);
+  const [memberDetails, setMemberDetails] = useState<MemberDetail[]>([]);
   const [error, setError] = useState("");
   const [isMeetingLoading, setIsMeetingLoading] = useState(false);
 
   useEffect(() => {
     let mounted = true;
 
-    interface ApiMember {
-      userId?: string;
-      username?: string;
-      email?: string;
-    }
-
-    interface ApiProject {
-      projectId: string;
-      name: string;
-      description?: string;
-      createdBy: string;
-      members: (ApiMember | string)[];
-      activeMeeting?: any;
-    }
-
     const loadProject = async () => {
       if (!projectId) return;
 
       try {
-        const allProjects: ApiProject[] = (await fetchProjectsByUser()) || [];
+        const allProjects = (await fetchProjectsByUser()) || [];
+        const foundProject = allProjects.find((p) => p.projectId === projectId);
 
-        const normalizedProjects: LocalProject[] = allProjects.map((p) => ({
-          ...p,
-          members: (p.members || []).map((m): Project["members"][number] =>
-            typeof m === "string"
-              ? {
-                  userId: m,
-                  username: m.includes("@") ? m.split("@")[0] : m,
-                  email: m,
-                }
-              : {
-                  userId: m.userId ?? m.email ?? "unknown",
-                  username:
-                    m.username ??
-                    (m.email ? m.email.split("@")[0] : m.userId ?? "unknown"),
-                  email: m.email ?? "",
-                }
-          ),
-          activeMeeting: p.activeMeeting,
-        }));
-
-        const foundProject = normalizedProjects.find(
-          (p) => p.projectId === projectId
-        );
-
-        if (mounted) {
-          if (!foundProject) setError("Project not found");
-          else setProject(foundProject);
+        if (!foundProject) {
+          if (mounted) setError("Project not found");
+          return;
         }
-      } catch {
+
+        if (mounted) setProject(foundProject);
+
+        // Fetch member details
+        const memberIds = foundProject.members.map((m) => 
+          typeof m === "string" ? m : m.userId
+        ).filter(Boolean);
+
+        if (memberIds.length > 0) {
+          const token = getToken();
+          const response = await api.post<MemberDetail[]>(
+            "/profile/by-ids",
+            memberIds,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          if (mounted) setMemberDetails(response.data);
+        }
+      } catch (err) {
         if (mounted) {
           setError("Failed to load project");
           toast.error("Failed to load project");
@@ -135,94 +123,99 @@ export default function ProjectViewPage() {
 
   return (
     <UserLayout>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 py-10 px-6 sm:px-12">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-5xl mx-auto mb-10 text-center"
-        >
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-blue-700 mb-2 tracking-tight">
-            {project.name}
-          </h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            {project.description || "No description provided."}
-          </p>
-        </motion.div>
+      <div className="min-h-screen bg-gray-50 p-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Breadcrumb */}
+          <div className="mb-4 text-sm text-gray-600">
+            <Link href="/user/dashboard" className="hover:text-blue-600">Projects</Link>
+            <span className="mx-2">/</span>
+            <span className="text-gray-900 font-medium">{project.name}</span>
+          </div>
 
-        {/* Details Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-8"
-        >
-          <div className="grid sm:grid-cols-2 gap-8">
-            <div>
-              <h2 className="text-2xl font-semibold text-blue-700 mb-3">
-                📅 Project Details
-              </h2>
-              <p className="text-gray-700 mb-2">
-                <span className="font-medium text-blue-600">Project Name:</span>{" "}
-                {project.name}
-              </p>
-              <p className="text-gray-700">
-                <span className="font-medium text-blue-600">Created By:</span>{" "}
-                {project.createdBy || "Unknown"}
-              </p>
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-semibold text-blue-700 mb-3">
-                👥 Members
-              </h2>
-              {project.members?.length > 0 ? (
-                <ul className="space-y-1 text-gray-700 list-disc list-inside">
-                  {project.members.map((m) => (
-                    <li key={m.userId}>{m.username}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-gray-500">No members yet.</p>
-              )}
+          {/* Header */}
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <h1 className="text-2xl font-semibold text-gray-900 mb-2">{project.name}</h1>
+                <p className="text-gray-600">{project.description || "No description"}</p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleStartOrJoinMeeting}
+                  disabled={isMeetingLoading}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium disabled:opacity-50"
+                >
+                  {project.activeMeeting ? "Join Meeting" : "Start Meeting"}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Buttons */}
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <button
-              onClick={handleStartOrJoinMeeting}
-              disabled={isMeetingLoading}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-medium px-6 py-3 rounded-lg shadow transition-all disabled:bg-purple-400 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 001.553.832l3-2a1 1 0 000-1.664l-3-2z" />
-              </svg>
-              {project.activeMeeting ? "Join Meeting" : "Start Meeting"}
-            </button>
+          {/* Content Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Quick Actions */}
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+                <div className="flex gap-3">
+                  <Link
+                    href={`/user/projects/${projectId}/tasks`}
+                    onClick={handleAddTaskClick}
+                    className="flex items-center gap-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 px-4 py-2 rounded text-sm font-medium text-gray-700"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    View Tasks
+                  </Link>
+                </div>
+              </div>
 
-            <Link
-              href={`/user/projects/${projectId}/tasks`}
-              onClick={handleAddTaskClick}
-              className="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg shadow transition-all"
-            >
-              📋 View Tasks
-            </Link>
+              {/* Project Details */}
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Details</h2>
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm font-medium text-gray-500">Project Key</dt>
+                    <dd className="text-sm text-gray-900 mt-1">{project.projectId.substring(0, 8).toUpperCase()}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm font-medium text-gray-500">Created By</dt>
+                    <dd className="text-sm text-gray-900 mt-1">{project.createdBy}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
 
-            <Link
-              href="/user/dashboard"
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium px-6 py-3 rounded-lg shadow transition-all"
-            >
-              ⬅ Back to Dashboard
-            </Link>
+            {/* Sidebar */}
+            <div className="space-y-6">
+              {/* Team Members */}
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Team</h2>
+                <div className="space-y-3">
+                  {memberDetails.length > 0 ? (
+                    memberDetails.map((member) => (
+                      <div key={member.userId} className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-medium">
+                          {member.fullName?.[0]?.toUpperCase() || member.username[0]?.toUpperCase()}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-900 truncate">
+                            {member.fullName || member.username}
+                          </p>
+                          <p className="text-xs text-gray-500 truncate">{member.email}</p>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-500">No members</p>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </UserLayout>
   );
