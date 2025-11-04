@@ -12,11 +12,7 @@ interface User {
   email: string;
 }
 
-export default function UserLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function UserLayout({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -41,11 +37,11 @@ export default function UserLayout({
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f4f5f7]">
+    <div className="flex flex-col min-h-screen bg-white">
       <TopBar user={user} />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 bg-white">{children}</main>
       </div>
       <Toaster position="top-right" />
     </div>
@@ -64,19 +60,11 @@ function Sidebar() {
   );
 }
 
-function SidebarItem({
-  icon,
-  label,
-  href,
-}: {
-  icon: string;
-  label: string;
-  href: string;
-}) {
+function SidebarItem({ icon, label, href }: { icon: string; label: string; href: string }) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 px-4 py-2 mx-2 text-[#42526e] hover:bg-[#ebecf0] rounded text-sm font-medium transition"
+      className="flex items-center gap-3 px-4 py-2 mx-2 text-[#42526e] hover:bg-[#f4f5f7] rounded text-sm font-medium transition"
     >
       <span>{icon}</span>
       <span>{label}</span>
@@ -90,10 +78,7 @@ function TopBar({ user }: { user: User | null }) {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     };
@@ -108,22 +93,16 @@ function TopBar({ user }: { user: User | null }) {
       </Link>
 
       <nav className="flex items-center gap-1 ml-4">
-        <Link
-          href="/user/projects"
-          className="px-3 py-1.5 text-sm font-medium text-[#42526e] hover:bg-[#ebecf0] rounded"
-        >
+        <Link href="/user/projects" className="px-3 py-1.5 text-sm font-medium text-[#42526e] hover:bg-[#f4f5f7] rounded">
           Projects
         </Link>
-        <Link
-          href="/user/tasks"
-          className="px-3 py-1.5 text-sm font-medium text-[#42526e] hover:bg-[#ebecf0] rounded"
-        >
+        <Link href="/user/tasks" className="px-3 py-1.5 text-sm font-medium text-[#42526e] hover:bg-[#f4f5f7] rounded">
           Tasks
         </Link>
       </nav>
 
       <div className="ml-auto flex items-center gap-2">
-        <button className="w-8 h-8 flex items-center justify-center hover:bg-[#ebecf0] rounded">
+        <button className="w-8 h-8 flex items-center justify-center hover:bg-[#f4f5f7] rounded">
           <span className="text-[#42526e]">🔔</span>
         </button>
 
@@ -138,20 +117,15 @@ function TopBar({ user }: { user: User | null }) {
           {open && (
             <div className="absolute right-0 mt-2 w-56 bg-white border border-[#dfe1e6] rounded shadow-lg z-50">
               <div className="px-4 py-3 border-b border-[#dfe1e6]">
-                <p className="text-sm font-semibold text-[#172b4d]">
-                  {user?.fullName}
-                </p>
+                <p className="text-sm font-semibold text-[#172b4d]">{user?.fullName}</p>
                 <p className="text-xs text-[#5e6c84]">{user?.email}</p>
               </div>
-              <Link
-                href="/user/profile"
-                className="block px-4 py-2 text-sm text-[#42526e] hover:bg-[#ebecf0]"
-              >
+              <Link href="/user/profile" className="block px-4 py-2 text-sm text-[#42526e] hover:bg-[#f4f5f7]">
                 Profile
               </Link>
               <button
                 onClick={logout}
-                className="w-full text-left px-4 py-2 text-sm text-[#42526e] hover:bg-[#ebecf0] border-t border-[#dfe1e6]"
+                className="w-full text-left px-4 py-2 text-sm text-[#42526e] hover:bg-[#f4f5f7] border-t border-[#dfe1e6]"
               >
                 Logout
               </button>
