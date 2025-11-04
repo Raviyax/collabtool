@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -15,14 +15,11 @@ export default function CreateProjectPage() {
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const router = useRouter();
 
-  // Get current user ID from JWT
   const getCurrentUserId = useCallback((): string | null => {
     const token = getToken();
     if (!token) return null;
     try {
-      const payload = JSON.parse(atob(token.split(".")[1])) as {
-        nameid: string;
-      };
+      const payload = JSON.parse(atob(token.split(".")[1])) as { nameid: string };
       return payload.nameid;
     } catch (err) {
       console.error("Failed to decode token:", err);
@@ -32,14 +29,11 @@ export default function CreateProjectPage() {
 
   const currentUserId = getCurrentUserId();
 
-  // Load users and exclude current user by ID
   const loadUsers = useCallback(async () => {
     try {
       const fetchedUsers = await fetchUsers();
       if (fetchedUsers && Array.isArray(fetchedUsers)) {
-        const otherUsers = fetchedUsers.filter(
-          (u) => u.userId !== currentUserId
-        );
+        const otherUsers = fetchedUsers.filter((u) => u.userId !== currentUserId);
         setUsers(otherUsers);
       } else {
         setUsers([]);
@@ -54,7 +48,6 @@ export default function CreateProjectPage() {
     loadUsers();
   }, [loadUsers]);
 
-  // Automatically add current user to selected members
   useEffect(() => {
     if (currentUserId) {
       setSelectedUserIds((prev) => {
@@ -68,9 +61,7 @@ export default function CreateProjectPage() {
 
   const toggleUserSelection = (userId: string) => {
     setSelectedUserIds((prev) =>
-      prev.includes(userId)
-        ? prev.filter((id) => id !== userId)
-        : [...prev, userId]
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
     );
   };
 
@@ -93,15 +84,11 @@ export default function CreateProjectPage() {
 
       if (project) {
         toast.success("Project created successfully!");
-        router.push("/user/dashboard");
+        router.push("/user/projects");
       }
     } catch (err: unknown) {
       const message =
-        err instanceof Error
-          ? err.message
-          : typeof err === "string"
-          ? err
-          : "Failed to create project";
+        err instanceof Error ? err.message : typeof err === "string" ? err : "Failed to create project";
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -110,42 +97,28 @@ export default function CreateProjectPage() {
 
   return (
     <UserLayout>
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-100 px-4">
-        <div className="w-full max-w-xl bg-white shadow-2xl rounded-2xl p-10 border border-blue-100">
-          <h2 className="text-4xl font-extrabold mb-8 text-center text-blue-700 tracking-tight">
-            Create a New Project
-          </h2>
+      <div className="p-6">
+        <div className="max-w-2xl mx-auto">
+          <h1 className="text-2xl font-semibold text-gray-800 mb-6">Create Project</h1>
 
-          <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-6 shadow-inner space-y-6">
-            <ProjectForm
-              submitLabel="Create"
-              onSubmit={handleCreate}
-              submitting={submitting}
-            />
+          <div className="bg-white rounded border border-gray-200 p-6 space-y-6">
+            <ProjectForm submitLabel="Create" onSubmit={handleCreate} submitting={submitting} />
 
-            {/* Members selection */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">
-                Add Members
-              </h3>
-              <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-white">
+              <h3 className="text-sm font-medium text-gray-700 mb-3">Team Members</h3>
+              <div className="max-h-48 overflow-y-auto border border-gray-200 rounded p-3 space-y-2">
                 {users.length === 0 ? (
-                  <p className="text-gray-500 text-sm">
-                    No other users available
-                  </p>
+                  <p className="text-sm text-gray-500">No other users available</p>
                 ) : (
                   users.map((user) => (
-                    <label
-                      key={user.userId}
-                      className="flex items-center space-x-3 py-1 cursor-pointer"
-                    >
+                    <label key={user.userId} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
                       <input
                         type="checkbox"
                         checked={selectedUserIds.includes(user.userId)}
                         onChange={() => toggleUserSelection(user.userId)}
-                        className="accent-blue-600"
+                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                       />
-                      <span className="text-gray-700">{user.name}</span>
+                      <span className="text-sm text-gray-700">{user.name}</span>
                     </label>
                   ))
                 )}

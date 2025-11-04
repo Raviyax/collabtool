@@ -1,23 +1,34 @@
-﻿"use client";
+"use client";
 
 import { AtSymbolIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import InputField from "@/components/auth/InputField";
 import { useLogin } from "@/hooks/useLogin";
+import { getToken } from "@/lib/auth";
 
 export default function LoginPage() {
     const { form, loading, error, handleChange, handleSubmit } = useLogin();
+    const router = useRouter();
+
+    useEffect(() => {
+        if (getToken()) {
+            router.push("/user/dashboard");
+        }
+    }, [router]);
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 md:p-10">
-                <h2 className="text-3xl font-bold text-center text-blue-600 mb-6">
-                    Welcome Back 👋
-                </h2>
+            <div className="max-w-md w-full bg-white rounded border border-gray-200 shadow-sm p-8">
+                <div className="text-center mb-8">
+                    <h1 className="text-2xl font-semibold text-gray-900 mb-2">Log in to CollabTool</h1>
+                    <p className="text-sm text-gray-600">Enter your credentials to continue</p>
+                </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <InputField
-                        icon={<AtSymbolIcon className="w-5 h-5 text-blue-400" />}
+                        icon={<AtSymbolIcon className="w-5 h-5 text-gray-400" />}
                         label="Email"
                         name="email"
                         type="email"
@@ -26,7 +37,7 @@ export default function LoginPage() {
                     />
 
                     <InputField
-                        icon={<LockClosedIcon className="w-5 h-5 text-blue-400" />}
+                        icon={<LockClosedIcon className="w-5 h-5 text-gray-400" />}
                         label="Password"
                         name="password"
                         type="password"
@@ -34,23 +45,20 @@ export default function LoginPage() {
                         onChange={handleChange}
                     />
 
-                    {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+                    {error && <p className="text-red-600 text-sm">{error}</p>}
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition text-sm font-medium disabled:opacity-50"
                     >
-                        {loading ? "Logging in..." : "Login"}
+                        {loading ? "Logging in..." : "Log in"}
                     </button>
                 </form>
 
                 <p className="text-gray-600 text-sm mt-6 text-center">
-                    Don’t have an account?{" "}
-                    <Link
-                        href="/user/register"
-                        className="text-blue-600 font-medium hover:underline"
-                    >
+                    Don't have an account?{" "}
+                    <Link href="/user/register" className="text-blue-600 hover:underline font-medium">
                         Sign up
                     </Link>
                 </p>

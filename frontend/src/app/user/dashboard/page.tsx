@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import UserLayout from "@/components/layout/UserLayout";
 import { useUser } from "@/hooks/useUser";
@@ -10,8 +10,8 @@ export default function DashboardPage() {
     if (loading)
         return (
             <UserLayout>
-                <div className="min-h-[300px] flex items-center justify-center text-gray-500">
-                    Loading...
+                <div className="flex items-center justify-center p-8">
+                    <p className="text-gray-500">Loading...</p>
                 </div>
             </UserLayout>
         );
@@ -19,59 +19,59 @@ export default function DashboardPage() {
     if (error)
         return (
             <UserLayout>
-                <div className="min-h-[300px] flex items-center justify-center text-red-500">
-                    {error}
+                <div className="flex items-center justify-center p-8">
+                    <p className="text-red-600">{error}</p>
                 </div>
             </UserLayout>
         );
 
     return (
         <UserLayout>
-            {/* User Info */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white rounded-2xl shadow p-6 flex flex-col justify-center items-center text-center min-h-[120px]">
-                    <h2 className="text-xl font-semibold text-gray-700">
-                        {user?.fullName ? `Welcome back, ${user.fullName}!` : "Welcome back!"}
-                    </h2>
-                    <p className="text-gray-500 mt-1">{user?.email || "Email not available"}</p>
-                    {user?.department && (
-                        <p className="text-gray-400 mt-1">Department: {user.department}</p>
-                    )}
+            <div className="p-6">
+                <div className="max-w-7xl mx-auto">
+                    <h1 className="text-2xl font-semibold text-gray-800 mb-6">Dashboard</h1>
+
+                    <div className="bg-white rounded border border-gray-200 p-6 mb-6">
+                        <h2 className="text-lg font-medium text-gray-900 mb-2">
+                            Welcome back, {user?.fullName || "User"}!
+                        </h2>
+                        <p className="text-sm text-gray-600">{user?.email}</p>
+                        {user?.department && (
+                            <p className="text-sm text-gray-500 mt-1">{user.department}</p>
+                        )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <Link
+                            href="/user/projects"
+                            className="bg-white border border-gray-200 rounded p-4 hover:border-blue-500 hover:shadow-sm transition"
+                        >
+                            <h3 className="text-sm font-medium text-gray-700">Projects</h3>
+                            <p className="text-xs text-gray-500 mt-1">View and manage projects</p>
+                        </Link>
+                        <Link
+                            href="/user/tasks"
+                            className="bg-white border border-gray-200 rounded p-4 hover:border-blue-500 hover:shadow-sm transition"
+                        >
+                            <h3 className="text-sm font-medium text-gray-700">Tasks</h3>
+                            <p className="text-xs text-gray-500 mt-1">Track your tasks</p>
+                        </Link>
+                        <Link
+                            href="/meetings"
+                            className="bg-white border border-gray-200 rounded p-4 hover:border-blue-500 hover:shadow-sm transition"
+                        >
+                            <h3 className="text-sm font-medium text-gray-700">Meetings</h3>
+                            <p className="text-xs text-gray-500 mt-1">Join or start meetings</p>
+                        </Link>
+                        <Link
+                            href="/notifications"
+                            className="bg-white border border-gray-200 rounded p-4 hover:border-blue-500 hover:shadow-sm transition"
+                        >
+                            <h3 className="text-sm font-medium text-gray-700">Notifications</h3>
+                            <p className="text-xs text-gray-500 mt-1">View notifications</p>
+                        </Link>
+                    </div>
                 </div>
-
-                {user?.bio && (
-                    <div className="bg-white rounded-2xl shadow p-6 flex flex-col justify-center text-center min-h-[120px]">
-                        <h3 className="text-lg font-semibold text-gray-700">Bio</h3>
-                        <p className="text-gray-500 mt-2">{user.bio}</p>
-                    </div>
-                )}
-
-                {user?.joinedAt && (
-                    <div className="bg-white rounded-2xl shadow p-6 flex flex-col justify-center text-center min-h-[120px]">
-                        <h3 className="text-lg font-semibold text-gray-700">Joined</h3>
-                        <p className="text-gray-500 mt-2">
-                            {new Date(user.joinedAt).toLocaleDateString()}
-                        </p>
-                    </div>
-                )}
-            </div>
-
-            {/* Quick Actions */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                    { label: "My Projects", href: "/user/projects" },
-                    { label: "Collaboration", href: "/collaboration" },
-                    { label: "Meetings", href: "/meetings" },
-                    { label: "Notifications", href: "/notifications" },
-                ].map((action) => (
-                    <Link
-                        key={action.label}
-                        href={action.href}
-                        className="bg-blue-600 text-white py-4 rounded-2xl text-center font-semibold hover:bg-blue-700 transition flex items-center justify-center shadow"
-                    >
-                        {action.label}
-                    </Link>
-                ))}
             </div>
         </UserLayout>
     );
