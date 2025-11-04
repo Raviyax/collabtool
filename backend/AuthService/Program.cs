@@ -9,22 +9,20 @@ using MapsterMapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add PostgreSQL + EF Core
+// Add PostgreSQL database with EF Core
 builder.Services.AddDbContext<AuthDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Register Mapster
+// Configure Mapster for object mapping
 builder.Services.AddSingleton(TypeAdapterConfig.GlobalSettings);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
 
+// Register services with DI using interfaces
+builder.Services.AddScoped<IAuthService, AuthService.Services.AuthService>();
+builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
 
-// Register services
-builder.Services.AddScoped<AuthService.Services.AuthService>();
-builder.Services.AddScoped<JwtService>();
-builder.Services.AddScoped<ProfileService>();
-
-
-// Add Authentication (JWT)
+// Add JWT authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -42,10 +40,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// Add Authorization
+// Add authorization policies
 builder.Services.AddAuthorization();
 
-// Add CORS
+// Configure CORS to allow frontend requests
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -57,28 +55,28 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Add controllers and Swagger
+// Add controllers and Swagger for API docs
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Swagger in development
+// Enable Swagger in development
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// Enable CORS
 app.UseCors("AllowFrontend");
 
-// Add authentication & authorization middleware
+// Enable authentication and authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Redirect HTTP to HTTPS
 app.UseHttpsRedirection();
-
 app.MapControllers();
-
 app.Run();

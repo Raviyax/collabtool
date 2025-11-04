@@ -1,48 +1,121 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useTasks } from "@/hooks/useTasks";
+import { getToken } from "@/lib/auth";
+import UserLayout from "@/components/layout/UserLayout";
+import toast from "react-hot-toast";
+import Card from "@/components/ui/Card";
+import Badge from "@/components/ui/Badge";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ErrorMessage from "@/components/common/ErrorMessage";
+import EmptyState from "@/components/common/EmptyState";
+import { normalizeStatus } from "@/utils/helpers";
 
-export default function TasksPage() {
-    const tasks = [
-        { id: "1", title: "Setup Project Repo", description: "Initialize GitHub Repository" },
-        { id: "2", title: "Design Database Schema", description: "Draft ER Diagram" },
+export default function UserTasksPage() {
+  const { tasks, loading, error, fetchTasksByUser, deleteTask } = useTasks();
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
-    ];
+  useEffect(() => {
+    const token = getToken();
+    if (!token) return;
 
-    return (
-        <div className="p-6 bg-gray-50 min-h-screen w-full">
-            {/* Header with page title and New Task button */}
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-3xl font-bold text-blue-600">TASKS</h1>
-                <Link
-                    href="/tasks/create"
-                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-                >
-                    + New Task
-                </Link>
-            </div>
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1])) as { email: string };
+      setUserEmail(payload.email);
+    } catch {
+      console.error("Failed to decode token");
+    }
+  }, []);
 
-            {/* Tasks grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {tasks.map((task) => (
-                    <div
-                        key={task.id}
-                        className="bg-white p-6 rounded-2xl shadow-md hover:shadow-lg transition"
-                    >
-                        <Link href={`/tasks/${task.id}`}>
-                            <h2 className="text-xl font-semibold text-blue-600">{task.title}</h2>
-                            <p className="text-gray-600 mt-2">{task.description}</p>
-                        </Link>
-                        {/* Update button per task */}
-                        <Link
-                            href={`/tasks/${task.id}/edit`}
-                            className="mt-4 inline-block bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition"
-                        >
-                            ✎ Update Task
-                        </Link>
-                    </div>
-                ))}
-            </div>
+  useEffect(() => {
+    if (userEmail) {
+      fetchTasksByUser(userEmail);
+    }
+  }, [userEmail, fetchTasksByUser]);
+
+  const getStatusBadge = (status: string | number) => {
+    const normalized = normalizeStatus(status);
+    const map = {
+      Pending: { label: "To Do", variant: "default" as const },
+      InProgress: { label: "In Progress", variant: "info" as const },
+      Completed: { label: "Done", variant: "success" as const },
+    };
+    return map[normalized];
+  };
+
+  const handleDelete = async (taskId: string) => {
+    if (!confirm("Are you sure you want to delete this task?")) return;
+
+    try {
+      await deleteTask(taskId);
+      toast.success("Task deleted successfully");
+    } catch {
+      toast.error("Failed to delete task");
+    }
+  };
+
+  const handleUpdate = (taskId: string) => {
+    window.location.href = `/user/tasks/update/${taskId}`;
+  };
+
+  return (
+    <UserLayout>
+      <div className="p-6">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-semibold text-[#172b4d] mb-6">My Tasks</h1>
+
+          {error && <ErrorMessage message={error} />}
+
+          {loading ? (
+            <Card>
+              <LoadingSpinner message="Loading tasks..." />
+            </Card>
+          ) : tasks.length === 0 ? (
+            <Card>
+              <EmptyState message="No tasks assigned to you" />
+            </Card>
+          ) : (
+            <Card>
+              <table className="w-full">
+                <thead className="bg-[#f4f5f7] border-b border-[#dfe1e6]">
+                  <tr>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Task</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Status</th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#dfe1e6]">
+                  {tasks.map(task => {
+                    const statusBadge = getStatusBadge(task.status);
+                    return (
+                      <tr key={task.taskId} className="hover:bg-[#f4f5f7] transition">
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[#172b4d] text-sm">{task.title}</div>
+                          <div className="text-xs text-[#5e6c84] mt-1">{task.description}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex justify-end gap-2">
+                            <button onClick={() => handleUpdate(task.taskId)} className="text-[#0052cc] hover:underline text-sm font-medium">
+                              Update
+                            </button>
+                            <button onClick={() => handleDelete(task.taskId)} className="text-[#de350b] hover:underline text-sm font-medium">
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+          )}
         </div>
-    );
+      </div>
+    </UserLayout>
+  );
 }

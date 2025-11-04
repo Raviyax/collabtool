@@ -1,189 +1,216 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { motion } from "framer-motion";
 import UserLayout from "@/components/layout/UserLayout";
-import { useProjects, Project } from "@/hooks/useProjects";
+import { useProjects } from "@/hooks/useProjects";
+import { Project, User } from "@/types";
+import api from "@/lib/api";
+import { getToken } from "@/lib/auth";
+import Card, { CardHeader } from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+import Breadcrumb from "@/components/common/Breadcrumb";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ErrorMessage from "@/components/common/ErrorMessage";
+import ProjectHeader from "@/components/projects/ProjectHeader";
+import ProjectDetails from "@/components/projects/ProjectDetails";
+import TeamMembers from "@/components/projects/TeamMembers";
 
 export default function ProjectViewPage() {
-    const { projectId } = useParams();
-    const { fetchProjectsByUser, loading } = useProjects();
-    const [project, setProject] = useState<Project | null>(null);
-    const [error, setError] = useState("");
+  const { projectId } = useParams();
+  const router = useRouter();
+  const { fetchProjectsByUser, startOrJoinMeeting, endMeeting, loading } = useProjects();
+  const [project, setProject] = useState<Project | null>(null);
+  const [memberDetails, setMemberDetails] = useState<User[]>([]);
+  const [creatorName, setCreatorName] = useState<string>("");
+  const [meetingStarterName, setMeetingStarterName] = useState<string>("");
+  const [error, setError] = useState("");
+  const [isMeetingLoading, setIsMeetingLoading] = useState(false);
+  const [isEndingMeeting, setIsEndingMeeting] = useState(false);
 
-    useEffect(() => {
-        let mounted = true;
+  useEffect(() => {
+    let mounted = true;
 
-        interface ApiMember {
-            userId?: string;
-            username?: string;
-            email?: string;
+    const loadProject = async () => {
+      if (!projectId) return;
+
+      try {
+        const allProjects = (await fetchProjectsByUser()) || [];
+        const foundProject = allProjects.find((p) => p.projectId === projectId);
+
+        if (!foundProject) {
+          if (mounted) setError("Project not found");
+          return;
         }
 
-        interface ApiProject {
-            projectId: string;
-            name: string;
-            description?: string;
-            createdBy: string;
-            members: (ApiMember | string)[];
-        }
+        if (mounted) setProject(foundProject);
 
-        const loadProject = async () => {
-            if (!projectId) return;
+        const memberIds = foundProject.members.map((m) => 
+          typeof m === "string" ? m : m.userId
+        ).filter(Boolean);
 
-            try {
-                const allProjects: ApiProject[] = (await fetchProjectsByUser()) || [];
+        const meetingStarterId = foundProject.activeMeeting && typeof foundProject.activeMeeting === 'object' && 'startedBy' in foundProject.activeMeeting 
+          ? (foundProject.activeMeeting as any).startedBy 
+          : undefined;
 
-                const normalizedProjects: Project[] = allProjects.map((p) => ({
-                    ...p,
-                    members: (p.members || []).map((m): Project["members"][number] =>
-                        typeof m === "string"
-                            ? {
-                                userId: m,
-                                username: m.includes("@") ? m.split("@")[0] : m,
-                                email: m,
-                            }
-                            : {
-                                userId: m.userId ?? m.email ?? "unknown",
-                                username:
-                                    m.username ??
-                                    (m.email ? m.email.split("@")[0] : m.userId ?? "unknown"),
-                                email: m.email ?? "",
-                            }
-                    ),
-                }));
+        const allUserIds = [...new Set([...memberIds, foundProject.createdBy, meetingStarterId].filter(Boolean))];
 
-                const foundProject = normalizedProjects.find(
-                    (p) => p.projectId === projectId
-                );
-
-                if (mounted) {
-                    if (!foundProject) setError("Project not found");
-                    else setProject(foundProject);
-                }
-            } catch {
-                if (mounted) {
-                    setError("Failed to load project");
-                    toast.error("Failed to load project");
-                }
+        if (allUserIds.length > 0) {
+          const token = getToken();
+          const response = await api.post<User[]>(
+            "/profile/by-ids",
+            allUserIds,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          if (mounted) {
+            setMemberDetails(response.data);
+            const creator = response.data.find(u => u.userId === foundProject.createdBy);
+            setCreatorName(creator?.fullName || creator?.username || foundProject.createdBy);
+            
+            if (meetingStarterId) {
+              const starter = response.data.find(u => u.userId === meetingStarterId);
+              setMeetingStarterName(starter?.fullName || starter?.username || "");
             }
-        };
-
-        loadProject();
-        return () => {
-            mounted = false;
-        };
-    }, [projectId, fetchProjectsByUser]);
-
-    if (loading) {
-        return (
-            <UserLayout>
-                <div className="min-h-screen flex items-center justify-center text-gray-600 text-lg">
-                    Loading project details...
-                </div>
-            </UserLayout>
-        );
-    }
-
-    if (error || !project) {
-        return (
-            <UserLayout>
-                <div className="min-h-screen flex items-center justify-center text-red-600 text-lg">
-                    {error || "Project not found."}
-                </div>
-            </UserLayout>
-        );
-    }
-
-    const handleAddTaskClick = () => {
-        // Save members in localStorage before navigating
-        localStorage.setItem("projectMembers", JSON.stringify(project.members));
+          }
+        }
+      } catch (err) {
+        if (mounted) {
+          setError("Failed to load project");
+          toast.error("Failed to load project");
+        }
+      }
     };
 
-    return (
-        <UserLayout>
-            <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 py-10 px-6 sm:px-12">
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="max-w-5xl mx-auto mb-10 text-center"
-                >
-                    <h1 className="text-4xl sm:text-5xl font-extrabold text-blue-700 mb-2 tracking-tight">
-                        {project.name}
-                    </h1>
-                    <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-                        {project.description || "No description provided."}
-                    </p>
-                </motion.div>
+    loadProject();
+    return () => {
+      mounted = false;
+    };
+  }, [projectId, fetchProjectsByUser]);
 
-                {/* Details Card */}
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4 }}
-                    className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-blue-100 p-8"
-                >
-                    <div className="grid sm:grid-cols-2 gap-8">
-                        <div>
-                            <h2 className="text-2xl font-semibold text-blue-700 mb-3">
-                                📅 Project Details
-                            </h2>
-                            <p className="text-gray-700 mb-2">
-                                <span className="font-medium text-blue-600">Project Name:</span>{" "}
-                                {project.name}
-                            </p>
-                            <p className="text-gray-700">
-                                <span className="font-medium text-blue-600">Created By:</span>{" "}
-                                {project.createdBy || "Unknown"}
-                            </p>
-                        </div>
+  const handleStartOrJoinMeeting = async () => {
+    if (!project) return;
 
-                        <div>
-                            <h2 className="text-2xl font-semibold text-blue-700 mb-3">
-                                👥 Members
-                            </h2>
-                            {project.members?.length > 0 ? (
-                                <ul className="space-y-1 text-gray-700 list-disc list-inside">
-                                    {project.members.map((m) => (
-                                        <li key={m.userId}>{m.username}</li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <p className="text-gray-500">No members yet.</p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Buttons */}
-                    <div className="mt-10 flex flex-wrap justify-center gap-4">
-                        <Link
-                            href={`/user/projects/${projectId}/tasks`}
-                            onClick={handleAddTaskClick}
-                            className="bg-green-600 hover:bg-green-700 text-white font-medium px-6 py-3 rounded-lg shadow transition-all"
-                        >
-                            📋 View Tasks
-                        </Link>
-                        <Link
-                            href={`#`}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-lg shadow transition-all"
-                        >
-                            + Add Members
-                        </Link>
-
-                        <Link
-                            href="/user/dashboard"
-                            className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium px-6 py-3 rounded-lg shadow transition-all"
-                        >
-                            ⬅ Back to Dashboard
-                        </Link>
-                    </div>
-                </motion.div>
-            </div>
-        </UserLayout>
+    setIsMeetingLoading(true);
+    const toastId = toast.loading(
+      project.activeMeeting ? "Joining meeting..." : "Starting meeting..."
     );
+
+    try {
+      const joinInfo = await startOrJoinMeeting(project.projectId);
+      if (joinInfo) {
+        toast.success("Successfully joined meeting!", { id: toastId });
+        sessionStorage.setItem("chimeMeetingInfo", JSON.stringify(joinInfo));
+        router.push(`/meeting/${project.projectId}`);
+      } else {
+        throw new Error("Failed to get meeting information.");
+      }
+    } catch (err) {
+      toast.error("Could not start or join the meeting.", { id: toastId });
+      console.error(err);
+    } finally {
+      setIsMeetingLoading(false);
+    }
+  };
+
+  const handleEndMeeting = async () => {
+    if (!project) return;
+
+    setIsEndingMeeting(true);
+    const toastId = toast.loading("Ending meeting...");
+
+    try {
+      const success = await endMeeting(project.projectId);
+      if (success) {
+        toast.success("Meeting ended successfully!", { id: toastId });
+        window.location.reload();
+      } else {
+        throw new Error("Failed to end meeting.");
+      }
+    } catch (err) {
+      toast.error("Could not end the meeting.", { id: toastId });
+      console.error(err);
+    } finally {
+      setIsEndingMeeting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <UserLayout>
+        <LoadingSpinner message="Loading project details..." />
+      </UserLayout>
+    );
+  }
+
+  if (error || !project) {
+    return (
+      <UserLayout>
+        <div className="p-8">
+          <ErrorMessage message={error || "Project not found."} />
+        </div>
+      </UserLayout>
+    );
+  }
+
+  const handleAddTaskClick = () => {
+    localStorage.setItem("projectMembers", JSON.stringify(project.members));
+  };
+
+  return (
+    <UserLayout>
+      <div className="p-6">
+        <div className="max-w-7xl mx-auto">
+          <Breadcrumb items={[
+            { label: "Projects", href: "/user/dashboard" },
+            { label: project.name }
+          ]} />
+
+          <Card className="p-6 mb-6">
+            <ProjectHeader
+              project={project}
+              onStartMeeting={handleStartOrJoinMeeting}
+              onEndMeeting={handleEndMeeting}
+              isMeetingLoading={isMeetingLoading}
+              isEndingMeeting={isEndingMeeting}
+            />
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <Card>
+                <CardHeader>
+                  <h2 className="text-base font-semibold text-[#172b4d] mb-4">Quick Actions</h2>
+                  <Link href={`/user/projects/${projectId}/tasks`} onClick={handleAddTaskClick}>
+                    <Button variant="secondary">📋 View Tasks</Button>
+                  </Link>
+                </CardHeader>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <h2 className="text-base font-semibold text-[#172b4d] mb-4">Details</h2>
+                  <ProjectDetails
+                    project={project}
+                    creatorName={creatorName}
+                    meetingStarterName={meetingStarterName}
+                  />
+                </CardHeader>
+              </Card>
+            </div>
+
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <h2 className="text-base font-semibold text-[#172b4d] mb-4">Team</h2>
+                  <TeamMembers members={memberDetails} />
+                </CardHeader>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </UserLayout>
+  );
 }

@@ -1,125 +1,132 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import UserLayout from "@/components/layout/UserLayout";
 import { useProjects } from "@/hooks/useProjects";
 import { getToken, logout } from "@/lib/auth";
 import toast from "react-hot-toast";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ErrorMessage from "@/components/common/ErrorMessage";
+import EmptyState from "@/components/common/EmptyState";
 
 export default function ProjectsPage() {
-    const { projects, loading, error, fetchProjectsByUser, deleteProject } = useProjects();
+  const { projects, loading, error, fetchProjectsByUser, deleteProject, fetchUsers, users } = useProjects();
+  const [userMap, setUserMap] = useState<Record<string, string>>({});
 
-    useEffect(() => {
-        const token = getToken();
-        if (!token) {
-            logout();
-            return;
-        }
-        fetchProjectsByUser().catch(err => toast.error(err.message || "Failed to fetch projects"));
-    }, []);
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      logout();
+      return;
+    }
+    fetchProjectsByUser().catch(err => toast.error(err.message || "Failed to fetch projects"));
+    fetchUsers();
+  }, []);
 
-    const handleDelete = async (projectId: string) => {
-        if (!confirm("Are you sure you want to delete this project?")) return;
+  useEffect(() => {
+    const map: Record<string, string> = {};
+    users.forEach(u => {
+      map[u.userId] = u.username;
+    });
+    setUserMap(map);
+  }, [users]);
 
-        try {
-            const success = await deleteProject(projectId);
-            if (success) toast.success("Project deleted successfully!");
-        } catch (err: unknown) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : typeof err === "string"
-                        ? err
-                        : "Failed to delete project";
-            toast.error(message);
-        }
-    };
+  const handleDelete = async (projectId: string) => {
+    if (!confirm("Are you sure you want to delete this project?")) return;
 
-    const uniqueProjects = projects.filter(
-        (project, index, self) =>
-            index ===
-            self.findIndex(
-                p => p.projectId === project.projectId || p.name === project.name
-            )
-    );
+    try {
+      const success = await deleteProject(projectId);
+      if (success) toast.success("Project deleted successfully!");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to delete project";
+      toast.error(message);
+    }
+  };
 
-    return (
-        <UserLayout>
-            <div className="min-h-screen w-full bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8">
-                <div className="flex flex-col sm:flex-row justify-between items-center mb-10 space-y-4 sm:space-y-0">
-                    <h1 className="text-4xl font-extrabold text-blue-700 tracking-tight">Projects</h1>
-                    <Link
-                        href="/user/projects/create"
-                        className="bg-blue-600 text-white px-6 py-3 rounded-lg shadow hover:bg-blue-700 hover:shadow-md transition-all font-semibold"
-                    >
-                        + New Project
-                    </Link>
-                </div>
+  const uniqueProjects = projects.filter(
+    (project, index, self) =>
+      index === self.findIndex(p => p.projectId === project.projectId)
+  );
 
-                {error && (
-                    <div className="bg-red-100 text-red-700 px-4 py-3 rounded-lg mb-6">
-                        ⚠️ {error}
-                    </div>
-                )}
+  return (
+    <UserLayout>
+      <div className="p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-2xl font-semibold text-[#172b4d]">Projects</h1>
+            <Link href="/user/projects/create">
+              <Button>+ Create project</Button>
+            </Link>
+          </div>
 
-                {loading ? (
-                    <p className="text-gray-500 text-lg">Loading projects...</p>
-                ) : uniqueProjects.length === 0 ? (
-                    <div className="text-center mt-20">
-                        <p className="text-gray-600 text-lg mb-4">
-                            You don’t have any projects yet.
-                        </p>
-                        <Link
-                            href="/user/projects/create"
-                            className="bg-blue-600 text-white px-5 py-3 rounded-lg shadow hover:bg-blue-700 transition font-medium"
-                        >
-                            Create Your First Project
+          {error && <ErrorMessage message={error} />}
+
+          {loading ? (
+            <Card>
+              <LoadingSpinner message="Loading projects..." />
+            </Card>
+          ) : uniqueProjects.length === 0 ? (
+            <Card>
+              <EmptyState
+                message="No projects found"
+                action={
+                  <Link href="/user/projects/create">
+                    <Button>Create your first project</Button>
+                  </Link>
+                }
+              />
+            </Card>
+          ) : (
+            <Card>
+              <table className="w-full">
+                <thead className="bg-[#f4f5f7] border-b border-[#dfe1e6]">
+                  <tr>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Name</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Key</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Lead</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Members</th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-[#5e6c84] uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#dfe1e6]">
+                  {uniqueProjects.map(project => (
+                    <tr key={project.projectId} className="hover:bg-[#f4f5f7] transition">
+                      <td className="px-4 py-3">
+                        <Link href={`/user/projects/${project.projectId}`}>
+                          <div className="font-medium text-[#0052cc] hover:underline text-sm">{project.name}</div>
+                          <div className="text-xs text-[#5e6c84] mt-1">{project.description || "No description"}</div>
                         </Link>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {uniqueProjects.map(project => (
-                            <div
-                                key={project.projectId}
-                                className="bg-white border border-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-200"
-                            >
-                                <Link href={`/user/projects/${project.projectId}`}>
-                                    <h2 className="text-2xl font-bold text-blue-700 mb-2 hover:underline">
-                                        {project.name}
-                                    </h2>
-                                    <p className="text-gray-600 mb-4">
-                                        {project.description || "No description provided."}
-                                    </p>
-                                </Link>
-
-                                <div className="flex justify-between items-center mt-4 text-sm text-gray-500">
-                                    <span>👤 {project.createdBy || "Unknown"}</span>
-                                    <span>
-                                        👥 {project.members?.length || 0}{" "}
-                                        {project.members?.length === 1 ? "member" : "members"}
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-end mt-4 gap-2">
-                                    <Link
-                                        href={`/user/projects/${project.projectId}`}
-                                        className="bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition"
-                                    >
-                                        👁 View
-                                    </Link>
-                                    <button
-                                        onClick={() => handleDelete(project.projectId)}
-                                        className="bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition"
-                                    >
-                                        🗑 Delete
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-        </UserLayout>
-    );
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#42526e] font-mono">
+                        {project.projectId.substring(0, 8).toUpperCase()}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-[#42526e]">
+                        {userMap[project.createdBy] || project.createdBy || "Unknown"}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-[#42526e]">
+                        {project.members?.length || 0}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex justify-end gap-2">
+                          <Link href={`/user/projects/${project.projectId}`} className="text-[#0052cc] hover:underline text-sm font-medium">
+                            View
+                          </Link>
+                          <button onClick={() => handleDelete(project.projectId)} className="text-[#de350b] hover:underline text-sm font-medium">
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          )}
+        </div>
+      </div>
+    </UserLayout>
+  );
 }

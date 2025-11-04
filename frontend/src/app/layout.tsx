@@ -2,14 +2,14 @@ import "./globals.css";
 import { ReactNode } from "react";
 
 export const metadata = {
-    title: "Auth App",
-    description: "Modern authentication UI with Next.js + Tailwind",
+    title: "Collab Tool",
+    description: "Modern Team Collaboration Tool",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (
         <html lang="en">
-            <body className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white">
+            <body className="min-h-screen bg-gray-50 text-gray-900">
                 {children}
             </body>
         </html>

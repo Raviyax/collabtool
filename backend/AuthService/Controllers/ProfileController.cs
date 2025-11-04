@@ -2,6 +2,7 @@ using AuthService.DTOs;
 using AuthService.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
 
 namespace AuthService.Controllers
 {
@@ -10,9 +11,9 @@ namespace AuthService.Controllers
     [Authorize]
     public class ProfileController : ControllerBase
     {
-        private readonly ProfileService _profileService;
+        private readonly IProfileService _profileService;
 
-        public ProfileController(ProfileService profileService)
+        public ProfileController(IProfileService profileService)
         {
             _profileService = profileService;
         }
@@ -40,6 +41,7 @@ namespace AuthService.Controllers
 
             return Ok(new { message = "Profile updated successfully", user = updatedUser });
         }
+
         [HttpGet("all")]
         public IActionResult GetAllUsers()
         {
@@ -47,6 +49,11 @@ namespace AuthService.Controllers
             return Ok(users);
         }
 
-
+        [HttpPost("by-ids")]
+        public IActionResult GetUsersByIds([FromBody] List<string> userIds)
+        {
+            var users = _profileService.GetUsersByIds(userIds);
+            return Ok(users);
+        }
     }
 }

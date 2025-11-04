@@ -6,7 +6,7 @@ using AuthService.Models;
 
 namespace AuthService.Services
 {
-    public class JwtService
+    public class JwtService : IJwtService
     {
         private readonly string _secret;
         private readonly string _issuer;
@@ -17,7 +17,6 @@ namespace AuthService.Services
             _issuer = config["Jwt:Issuer"]!;
         }
 
-        // Generates a signed JWT containing key user info
         public string GenerateToken(User user)
         {
             var tokenHandler = new JwtSecurityTokenHandler();

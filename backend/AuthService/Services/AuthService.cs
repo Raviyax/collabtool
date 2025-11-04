@@ -3,21 +3,22 @@ using AuthService.DTOs;
 using AuthService.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
 
 namespace AuthService.Services
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
         private readonly AuthDbContext _context;
-        private readonly JwtService _jwtService;
+        private readonly IJwtService _jwtService;
 
-        public AuthService(AuthDbContext context, JwtService jwtService)
+        public AuthService(AuthDbContext context, IJwtService jwtService)
         {
             _context = context;
             _jwtService = jwtService;
         }
 
-        // Generates a secure refresh token
+
         private string GenerateRefreshToken()
         {
             var randomBytes = new byte[64];
@@ -29,7 +30,7 @@ namespace AuthService.Services
         public async Task<AuthResponseDto?> RegisterAsync(RegisterRequestDto request)
         {
             if (_context.Users.Any(u => u.Email == request.Email))
-                return null; 
+                return null;
 
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(request.Password);
             var user = new User
@@ -47,7 +48,6 @@ namespace AuthService.Services
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            // Generate tokens
             var accessToken = _jwtService.GenerateToken(user);
             var refreshToken = GenerateRefreshToken();
 
@@ -76,7 +76,6 @@ namespace AuthService.Services
             if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
                 return null;
 
-            // Update last login
             user.LastLogin = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
@@ -100,7 +99,6 @@ namespace AuthService.Services
             };
         }
 
-        // Refresh token flow
         public async Task<AuthResponseDto?> RefreshTokenAsync(string token)
         {
             var existingToken = await _context.RefreshTokens
@@ -115,7 +113,7 @@ namespace AuthService.Services
             return new AuthResponseDto
             {
                 Token = newAccessToken,
-                RefreshToken = existingToken.Token, // optionally rotate token here
+                RefreshToken = existingToken.Token,
                 ExpiresAt = DateTime.UtcNow.AddHours(1),
                 Role = user.Role
             };

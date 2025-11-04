@@ -63,5 +63,13 @@ namespace TaskService.Controllers
             await _taskService.DeleteTaskAsync(id);
             return NoContent();
         }
+
+        [HttpGet("user/{userEmail}")]
+        public async Task<ActionResult<IEnumerable<Models.Task>>> GetTasksByUser(string userEmail)
+        {
+            var tasks = await _taskService.GetTasksByUserAsync(userEmail);
+            return Ok(tasks);
+        }
+
     }
 }

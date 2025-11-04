@@ -1,155 +1,207 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import UserLayout from "@/components/layout/UserLayout";
 import ProjectForm from "@/components/projects/ProjectForm";
-import { useProjects, User } from "@/hooks/useProjects";
+import { useProjects } from "@/hooks/useProjects";
+import { User } from "@/types";
 import { getToken } from "@/lib/auth";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
+import Breadcrumb from "@/components/common/Breadcrumb";
 
 export default function CreateProjectPage() {
-    const { createProject, fetchUsers } = useProjects();
-    const [submitting, setSubmitting] = useState(false);
-    const [users, setUsers] = useState<User[]>([]);
-    const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
-    const router = useRouter();
+  const { createProject, fetchUsers } = useProjects();
+  const [submitting, setSubmitting] = useState(false);
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [formData, setFormData] = useState({ name: "", description: "" });
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
-    // Get current user email from JWT
-    const getCurrentUserEmail = useCallback((): string | null => {
-        const token = getToken();
-        if (!token) return null;
-        try {
-            const payload = JSON.parse(atob(token.split(".")[1])) as { email: string };
-            console.log("Decoded JWT payload:", payload);
-            return payload.email;
-        } catch (err) {
-            console.error("Failed to decode token:", err);
-            return null;
+  const getCurrentUserId = useCallback((): string | null => {
+    const token = getToken();
+    if (!token) return null;
+    try {
+      const payload = JSON.parse(atob(token.split(".")[1])) as { nameid: string };
+      return payload.nameid;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const currentUserId = getCurrentUserId();
+
+  const loadUsers = useCallback(async () => {
+    try {
+      const fetchedUsers = await fetchUsers();
+      if (fetchedUsers && Array.isArray(fetchedUsers)) {
+        setUsers(fetchedUsers);
+        // Auto-select current user
+        if (currentUserId) {
+          const currentUser = fetchedUsers.find(u => u.userId === currentUserId);
+          if (currentUser) {
+            setSelectedUsers([currentUser]);
+          }
         }
-    }, []);
+      }
+    } catch {
+      toast.error("Failed to load users");
+    }
+  }, [fetchUsers, currentUserId]);
 
-    const currentUserEmail = getCurrentUserEmail();
-    console.log("Current user email:", currentUserEmail);
+  useEffect(() => {
+    loadUsers();
+  }, [loadUsers]);
 
-    // Load users and exclude current user by email
-    const loadUsers = useCallback(async () => {
-        try {
-            const fetchedUsers = await fetchUsers();
-            console.log("Fetched users (raw):", fetchedUsers);
-
-            if (fetchedUsers && Array.isArray(fetchedUsers)) {
-                // Use email as unique ID
-                const otherUsers = fetchedUsers.filter(u => u.email !== currentUserEmail);
-                console.log("Users after excluding current user:", otherUsers);
-                setUsers(otherUsers);
-            } else {
-                setUsers([]);
-            }
-        } catch (err) {
-            console.error("Error loading users:", err);
-            toast.error("Failed to load users");
-        }
-    }, [fetchUsers, currentUserEmail]);
-
-    useEffect(() => {
-        loadUsers();
-    }, [loadUsers]);
-
-    // Automatically add current user to selected members
-    useEffect(() => {
-        if (currentUserEmail) {
-            setSelectedUsers(prev => {
-                if (!prev.includes(currentUserEmail)) {
-                    console.log("Adding current user to selectedUsers:", currentUserEmail);
-                    return [...prev, currentUserEmail];
-                }
-                return prev;
-            });
-        }
-    }, [currentUserEmail]);
-
-    const toggleUserSelection = (email: string) => {
-        setSelectedUsers(prev => {
-            const updated = prev.includes(email)
-                ? prev.filter(e => e !== email)
-                : [...prev, email];
-            console.log("Selected users after toggle:", updated);
-            return updated;
-        });
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
     };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-    const handleCreate = async (data: { name: string; description?: string }) => {
-        if (submitting) return;
-        setSubmitting(true);
+  const filteredUsers = users.filter((user) => {
+    if (!searchQuery) return false;
+    const name = user.name || user.username || "";
+    const email = user.email || "";
+    const query = searchQuery.toLowerCase();
+    const isMatch = name.toLowerCase().includes(query) || email.toLowerCase().includes(query);
+    const notSelected = !selectedUsers.find(u => u.userId === user.userId);
+    return isMatch && notSelected;
+  });
 
-        try {
-            const project = await createProject({
-                ...data,
-                members: selectedUsers,
-            });
+  const handleSelectUser = (user: User) => {
+    setSelectedUsers(prev => [...prev, user]);
+    setSearchQuery("");
+    setShowDropdown(false);
+  };
 
-            if (project) {
-                toast.success("Project created successfully!");
-                router.push("/user/dashboard");
-            }
-        } catch (err: unknown) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : typeof err === "string"
-                        ? err
-                        : "Failed to create project";
-            toast.error(message);
-        } finally {
-            setSubmitting(false);
-        }
-    };
+  const handleRemoveUser = (userId: string) => {
+    setSelectedUsers(prev => prev.filter(u => u.userId !== userId));
+  };
 
-    return (
-        <UserLayout>
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-100 px-4">
-                <div className="w-full max-w-xl bg-white shadow-2xl rounded-2xl p-10 border border-blue-100">
-                    <h2 className="text-4xl font-extrabold mb-8 text-center text-blue-700 tracking-tight">
-                        Create a New Project
-                    </h2>
+  const handleCreate = async () => {
+    if (submitting || !formData.name) {
+      toast.error("Please enter a project name");
+      return;
+    }
+    setSubmitting(true);
 
-                    <div className="bg-gradient-to-r from-blue-50 to-white rounded-xl p-6 shadow-inner space-y-6">
-                        <ProjectForm
-                            submitLabel="Create"
-                            onSubmit={handleCreate}
-                            submitting={submitting}
-                        />
+    try {
+      const project = await createProject({
+        ...formData,
+        members: selectedUsers.map((user) => ({
+          userId: user.userId,
+          username: user.username,
+          email: user.email,
+        })),
+      });
 
-                        {/* Members selection */}
-                        <div>
-                            <h3 className="text-lg font-semibold text-gray-700 mb-2">
-                                Add Members
-                            </h3>
-                            <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-white">
-                                {users.length === 0 ? (
-                                    <p className="text-gray-500 text-sm">No other users available</p>
-                                ) : (
-                                    users.map(user => (
-                                        <label
-                                            key={user.email} // use email as key
-                                            className="flex items-center space-x-3 py-1 cursor-pointer"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedUsers.includes(user.email)}
-                                                onChange={() => toggleUserSelection(user.email)}
-                                                className="accent-blue-600"
-                                            />
-                                            <span className="text-gray-700">{user.name}</span>
-                                        </label>
-                                    ))
-                                )}
-                            </div>
-                        </div>
+      if (project) {
+        toast.success("Project created successfully!");
+        router.push("/user/projects");
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to create project";
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <UserLayout>
+      <div className="p-6">
+        <div className="max-w-7xl mx-auto">
+          <Breadcrumb items={[
+            { label: "Projects", href: "/user/projects" },
+            { label: "Create Project" }
+          ]} />
+
+          <Card className="p-6 mb-6">
+            <h1 className="text-2xl font-semibold text-[#172b4d] mb-2">Create Project</h1>
+            <p className="text-[#5e6c84]">Start a new project and add team members</p>
+          </Card>
+
+          <Card className="p-6 space-y-6">
+            <ProjectForm 
+              submitLabel="Create" 
+              onSubmit={() => {}} 
+              submitting={submitting}
+              hideButton={true}
+              onFormChange={setFormData}
+            />
+
+            <div>
+              <label className="block text-xs font-semibold text-[#5e6c84] mb-2 uppercase">Team Members</label>
+              
+              {/* Selected Members */}
+              {selectedUsers.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {selectedUsers.map((user) => (
+                    <div key={user.userId} className="flex items-center gap-1 bg-[#deebff] text-[#0052cc] px-2 py-1 rounded text-sm">
+                      <span>{user.name || user.username}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveUser(user.userId)}
+                        className="hover:text-[#de350b] font-bold"
+                      >
+                        ×
+                      </button>
                     </div>
+                  ))}
                 </div>
+              )}
+
+              {/* Search Input with Dropdown */}
+              <div className="relative" ref={dropdownRef}>
+                <input
+                  type="text"
+                  placeholder="Type to search and add members..."
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setShowDropdown(e.target.value.length > 0);
+                  }}
+                  onFocus={() => searchQuery && setShowDropdown(true)}
+                  className="w-full border border-[#dfe1e6] rounded px-2 py-1.5 text-sm text-[#172b4d] bg-[#fafbfc] focus:outline-none focus:border-[#0052cc] focus:bg-white"
+                />
+                
+                {/* Dropdown */}
+                {showDropdown && filteredUsers.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-[#dfe1e6] rounded shadow-lg max-h-48 overflow-y-auto">
+                    {filteredUsers.map((user) => (
+                      <button
+                        key={user.userId}
+                        type="button"
+                        onClick={() => handleSelectUser(user)}
+                        className="w-full text-left px-3 py-2 hover:bg-[#f4f5f7] text-sm text-[#172b4d] transition"
+                      >
+                        <div className="font-medium">{user.name || user.username}</div>
+                        <div className="text-xs text-[#5e6c84]">{user.email}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              
+              <p className="text-xs text-[#5e6c84] mt-2">{selectedUsers.length} member(s) selected</p>
             </div>
-        </UserLayout>
-    );
+
+            <Button onClick={handleCreate} disabled={submitting} className="w-full">
+              {submitting ? "Creating..." : "Create Project"}
+            </Button>
+          </Card>
+        </div>
+      </div>
+    </UserLayout>
+  );
 }

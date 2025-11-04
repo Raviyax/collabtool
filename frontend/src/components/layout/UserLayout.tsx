@@ -3,159 +3,136 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { Toaster } from "react-hot-toast";
-import {
-    HomeIcon,
-    UserCircleIcon,
-    Cog6ToothIcon,
-    ClipboardDocumentCheckIcon,
-    UsersIcon,
-    BellIcon,
-    VideoCameraIcon,
-    ArrowRightOnRectangleIcon,
-} from "@heroicons/react/24/outline";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
 
 interface User {
-    username: string;
-    fullName: string;
-    email: string;
-    bio?: string;
-    department?: string;
-    joinedAt?: string;
+  username: string;
+  fullName: string;
+  email: string;
 }
 
 export default function UserLayout({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
-    const [sidebarExpanded, setSidebarExpanded] = useState(false); // track sidebar state
+  const [user, setUser] = useState<User | null>(null);
 
-    useEffect(() => {
-        const token = getToken();
-        if (!token) {
-            logout();
-            return;
-        }
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      logout();
+      return;
+    }
 
-        const fetchUser = async () => {
-            try {
-                const res = await api.get<User>("/auth/me", {
-                    headers: { Authorization: `Bearer ${token}` },
-                });
-                setUser(res.data);
-            } catch {
-                logout();
-            }
-        };
+    const fetchUser = async () => {
+      try {
+        const res = await api.get<User>("/auth/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setUser(res.data);
+      } catch {
+        logout();
+      }
+    };
 
-        fetchUser();
-    }, []);
+    fetchUser();
+  }, []);
 
-    return (
-        <div className="flex min-h-screen bg-gray-100">
-            {/* Sidebar */}
-            <aside
-                className={`transition-all duration-300 bg-blue-600 text-white flex flex-col
-                            ${sidebarExpanded ? "w-64" : "w-20"}`}
-                onMouseEnter={() => setSidebarExpanded(true)}
-                onMouseLeave={() => setSidebarExpanded(false)}
-            >
-                {/* Brand */}
-                <div className="flex items-center justify-center md:justify-start px-4 h-16 font-bold text-xl">
-                    <span className={`${sidebarExpanded ? "opacity-100" : "opacity-0"} transition-all duration-300`}>
-                        Team Collaboration Tool
-                    </span>
-                </div>
-
-                {/* Navigation */}
-                <nav className="flex-1 mt-4 flex flex-col gap-1">
-                    <nav className="flex-1 mt-4 flex flex-col gap-1">
-                        <SidebarItem icon={<HomeIcon className="w-6 h-6" />} label="Dashboard" href="/user/dashboard" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<UserCircleIcon className="w-6 h-6" />} label="Profile" href="/user/profile" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<ClipboardDocumentCheckIcon className="w-6 h-6" />} label="Projects" href="/user/projects" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<UsersIcon className="w-6 h-6" />} label="Collaboration" href="/collaboration" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<VideoCameraIcon className="w-6 h-6" />} label="Meetings" href="/meetings" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<BellIcon className="w-6 h-6" />} label="Notifications" href="/notifications" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<Cog6ToothIcon className="w-6 h-6" />} label="Settings" href="/settings" expanded={sidebarExpanded} />
-                    </nav>
-
-                </nav>
-            </aside>
-
-            {/* Main section */}
-            <div className="flex-1 flex flex-col">
-                <TopBar user={user} showBrand={!sidebarExpanded} />
-                <main className="p-6 md:p-10 flex-1 overflow-y-auto">{children}</main>
-            </div>
-
-            <Toaster position="top-right" reverseOrder={false} />
-        </div>
-    );
+  return (
+    <div className="flex flex-col min-h-screen bg-white">
+      <TopBar user={user} />
+      <div className="flex flex-1">
+        <Sidebar />
+        <main className="flex-1 bg-white">{children}</main>
+      </div>
+      <Toaster position="top-right" />
+    </div>
+  );
 }
 
+function Sidebar() {
+  return (
+    <aside className="w-64 bg-white border-r border-[#dfe1e6]">
+      <nav className="py-2">
+        <SidebarItem label="Dashboard" href="/user/dashboard" icon="🏠" />
+        <SidebarItem label="Projects" href="/user/projects" icon="📋" />
+        <SidebarItem label="My Tasks" href="/user/tasks" icon="✓" />
+      </nav>
+    </aside>
+  );
+}
 
-function SidebarItem({ icon, label, href, expanded }: { icon: React.ReactNode; label: string; href: string; expanded: boolean }) {
-    return (
-        <Link
-            href={href}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-blue-500 transition-all"
-        >
-            <div className="w-6 h-6">{icon}</div>
-            <span className={`${expanded ? "inline-block" : "hidden group-hover:inline-block"} whitespace-nowrap`}>
-                {label}
-            </span>
+function SidebarItem({ icon, label, href }: { icon: string; label: string; href: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-3 px-4 py-2 mx-2 text-[#42526e] hover:bg-[#f4f5f7] rounded text-sm font-medium transition"
+    >
+      <span>{icon}</span>
+      <span>{label}</span>
+    </Link>
+  );
+}
+
+function TopBar({ user }: { user: User | null }) {
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <header className="h-14 bg-white border-b border-[#dfe1e6] flex items-center px-6 gap-4 shadow-sm">
+      <Link href="/user/dashboard" className="font-bold text-xl text-[#0052cc]">
+        CollabTool
+      </Link>
+
+      <nav className="flex items-center gap-1 ml-4">
+        <Link href="/user/projects" className="px-3 py-1.5 text-sm font-medium text-[#42526e] hover:bg-[#f4f5f7] rounded">
+          Projects
         </Link>
-    );
-}
+        <Link href="/user/tasks" className="px-3 py-1.5 text-sm font-medium text-[#42526e] hover:bg-[#f4f5f7] rounded">
+          Tasks
+        </Link>
+      </nav>
 
+      <div className="ml-auto flex items-center gap-2">
+        <button className="w-8 h-8 flex items-center justify-center hover:bg-[#f4f5f7] rounded">
+          <span className="text-[#42526e]">🔔</span>
+        </button>
 
-function TopBar({ user, showBrand }: { user: User | null; showBrand?: boolean }) {
-    const [open, setOpen] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setOpen(!open)}
+            className="w-8 h-8 bg-[#0052cc] text-white rounded-full flex items-center justify-center text-sm font-medium hover:bg-[#0747a6]"
+          >
+            {user?.fullName?.charAt(0) || "U"}
+          </button>
 
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
-    return (
-        <header className="h-16 bg-white shadow flex items-center px-6 relative w-full">
-            {showBrand && <span className="font-bold text-xl text-blue-600">CollabTool</span>}
-
-            <div className="ml-auto relative" ref={dropdownRef}>
-                <button
-                    onClick={() => setOpen(!open)}
-                    className="flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-gray-100 transition"
-                >
-                    <span className="text-gray-700">{user?.fullName}</span>
-                    <UserCircleIcon className="w-8 h-8 text-gray-700" />
-                </button>
-
-                {open && (
-                    <div className="absolute right-0 mt-2 w-40 bg-white border rounded-lg shadow-lg z-10">
-                        <Link
-                            href="/settings"
-                            className="flex items-center gap-2 w-full text-left px-4 py-2 hover:bg-gray-100 text-gray-700"
-                        >
-                            <Cog6ToothIcon className="w-5 h-5" />
-                            Settings
-                        </Link>
-                        <button
-                            onClick={logout}
-                            className="flex items-center gap-2 w-full text-left px-4 py-2 hover:bg-gray-100 text-gray-700"
-                        >
-                            <ArrowRightOnRectangleIcon className="w-5 h-5" />
-                            Logout
-                        </button>
-                    </div>
-                )}
+          {open && (
+            <div className="absolute right-0 mt-2 w-56 bg-white border border-[#dfe1e6] rounded shadow-lg z-50">
+              <div className="px-4 py-3 border-b border-[#dfe1e6]">
+                <p className="text-sm font-semibold text-[#172b4d]">{user?.fullName}</p>
+                <p className="text-xs text-[#5e6c84]">{user?.email}</p>
+              </div>
+              <Link href="/user/profile" className="block px-4 py-2 text-sm text-[#42526e] hover:bg-[#f4f5f7]">
+                Profile
+              </Link>
+              <button
+                onClick={logout}
+                className="w-full text-left px-4 py-2 text-sm text-[#42526e] hover:bg-[#f4f5f7] border-t border-[#dfe1e6]"
+              >
+                Logout
+              </button>
             </div>
-        </header>
-    );
+          )}
+        </div>
+      </div>
+    </header>
+  );
 }
-
-

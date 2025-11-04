@@ -3,6 +3,8 @@ using TaskService.Models;
 using TaskService.Services;
 using TaskService.Dtos;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
 
 
 namespace TaskService.Controllers
@@ -81,22 +83,41 @@ namespace TaskService.Controllers
         }
 
         [HttpPost("{id}/meetings/start")]
-        public async Task<ActionResult<MeetingJoinInfo>> StartMeeting(string id, [FromBody] MeetingRequestDto request)
+        public async Task<ActionResult<MeetingJoinInfo>> StartMeeting(string id)
         {
-            var joinInfo = await _projectService.StartMeetingAsync(id, request.UserId, request.UserName);
-            if (joinInfo == null)
-            {
-                return BadRequest("Failed to start or join meeting. Ensure you are a member of this project.");
-            }
-            return Ok(joinInfo);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userName = User.FindFirstValue(ClaimTypes.Name);
+
+            if (userId is null || userName is null)
+                return Problem(
+                    statusCode: StatusCodes.Status401Unauthorized,
+                    detail: "User identity missing from token."
+                );
+
+            var result = await _projectService.StartMeetingAsync(id, userId, userName);
+
+            if (result is null)
+                return Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    detail: "Failed to start or join meeting. Ensure you are a project member."
+                );
+
+            return Ok(result);
         }
 
 
 
         [HttpDelete("{id}/meetings")]
-        public async Task<IActionResult> EndMeeting(string id, [FromBody] MeetingRequestDto request)
+        public async Task<IActionResult> EndMeeting(string id)
         {
-            var success = await _projectService.EndMeetingAsync(id, request.UserId);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Invalid token.");
+            }
+
+            var success = await _projectService.EndMeetingAsync(id, userId);
             if (!success)
             {
                 return BadRequest("Failed to end meeting.");

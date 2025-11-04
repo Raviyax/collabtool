@@ -1,78 +1,68 @@
-﻿"use client";
+"use client";
 
 import UserLayout from "@/components/layout/UserLayout";
 import { useUser } from "@/hooks/useUser";
-import Link from "next/link";
+import Card from "@/components/ui/Card";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
+import ErrorMessage from "@/components/common/ErrorMessage";
+import DashboardCard from "@/components/dashboard/DashboardCard";
 
 export default function DashboardPage() {
-    const { user, loading, error } = useUser();
+  const { user, loading, error } = useUser();
 
-    if (loading)
-        return (
-            <UserLayout>
-                <div className="min-h-[300px] flex items-center justify-center text-gray-500">
-                    Loading...
-                </div>
-            </UserLayout>
-        );
-
-    if (error)
-        return (
-            <UserLayout>
-                <div className="min-h-[300px] flex items-center justify-center text-red-500">
-                    {error}
-                </div>
-            </UserLayout>
-        );
-
+  if (loading) {
     return (
-        <UserLayout>
-            {/* User Info */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white rounded-2xl shadow p-6 flex flex-col justify-center items-center text-center min-h-[120px]">
-                    <h2 className="text-xl font-semibold text-gray-700">
-                        {user?.fullName ? `Welcome back, ${user.fullName}!` : "Welcome back!"}
-                    </h2>
-                    <p className="text-gray-500 mt-1">{user?.email || "Email not available"}</p>
-                    {user?.department && (
-                        <p className="text-gray-400 mt-1">Department: {user.department}</p>
-                    )}
-                </div>
-
-                {user?.bio && (
-                    <div className="bg-white rounded-2xl shadow p-6 flex flex-col justify-center text-center min-h-[120px]">
-                        <h3 className="text-lg font-semibold text-gray-700">Bio</h3>
-                        <p className="text-gray-500 mt-2">{user.bio}</p>
-                    </div>
-                )}
-
-                {user?.joinedAt && (
-                    <div className="bg-white rounded-2xl shadow p-6 flex flex-col justify-center text-center min-h-[120px]">
-                        <h3 className="text-lg font-semibold text-gray-700">Joined</h3>
-                        <p className="text-gray-500 mt-2">
-                            {new Date(user.joinedAt).toLocaleDateString()}
-                        </p>
-                    </div>
-                )}
-            </div>
-
-            {/* Quick Actions */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                    { label: "My Projects", href: "/user/projects" },
-                    { label: "Collaboration", href: "/collaboration" },
-                    { label: "Meetings", href: "/meetings" },
-                    { label: "Notifications", href: "/notifications" },
-                ].map((action) => (
-                    <Link
-                        key={action.label}
-                        href={action.href}
-                        className="bg-blue-600 text-white py-4 rounded-2xl text-center font-semibold hover:bg-blue-700 transition flex items-center justify-center shadow"
-                    >
-                        {action.label}
-                    </Link>
-                ))}
-            </div>
-        </UserLayout>
+      <UserLayout>
+        <LoadingSpinner />
+      </UserLayout>
     );
+  }
+
+  if (error) {
+    return (
+      <UserLayout>
+        <div className="p-8">
+          <ErrorMessage message={error} />
+        </div>
+      </UserLayout>
+    );
+  }
+
+  return (
+    <UserLayout>
+      <div className="p-6">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-semibold text-[#172b4d] mb-2">Dashboard</h1>
+          <p className="text-sm text-[#5e6c84] mb-6">Welcome back, {user?.fullName || "User"}!</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <DashboardCard
+              title="Projects"
+              description="View and manage projects"
+              href="/user/projects"
+              icon="📋"
+            />
+            <DashboardCard
+              title="Tasks"
+              description="Track your tasks"
+              href="/user/tasks"
+              icon="✓"
+            />
+            <DashboardCard
+              title="Meetings"
+              description="Join or start meetings"
+              href="/meetings"
+              icon="📹"
+            />
+            <DashboardCard
+              title="Profile"
+              description="Manage your profile"
+              href="/user/profile"
+              icon="👤"
+            />
+          </div>
+        </div>
+      </div>
+    </UserLayout>
+  );
 }
