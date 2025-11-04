@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import UserLayout from "@/components/layout/UserLayout";
 import { useTasks } from "@/hooks/useTasks";
@@ -9,6 +9,8 @@ import { Task } from "@/types";
 import { normalizeStatus } from "@/utils/helpers";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import ProgressBar from "@/components/ui/ProgressBar";
+import Badge from "@/components/ui/Badge";
 import Breadcrumb from "@/components/common/Breadcrumb";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ErrorMessage from "@/components/common/ErrorMessage";
@@ -61,7 +63,23 @@ export default function ProjectTasksPage() {
 
   const handleAddTask = () => {
     router.push(`/user/projects/${projectId}/add-task`);
-  };
+    };
+
+    const completionPercentage = useMemo(() => {
+        if (!projectTasks.length) return 0;
+        const completed = projectTasks.filter(t => t.status === "Completed").length;
+        return Math.round((completed / projectTasks.length) * 100);
+    }, [projectTasks]);
+
+    const statusCounts = useMemo(() => {
+        const counts = { Pending: 0, InProgress: 0, Completed: 0 };
+        projectTasks.forEach(task => {
+            const status = task.status;
+            counts[status] = (counts[status] || 0) + 1;
+        });
+        return counts;
+    }, [projectTasks]);
+
 
   return (
     <UserLayout>
@@ -99,7 +117,23 @@ export default function ProjectTasksPage() {
               />
             </Card>
           ) : (
-            <Card>
+              <Card>
+                     {projectTasks.length > 0 && (
+                                      <Card className="p-4 mb-6">
+                                          <div className="flex justify-between items-center mb-2">
+                                              <span className="text-sm font-medium text-[#172b4d]">
+                                                  Completion: {completionPercentage}%
+                                              </span>
+                                              <div className="flex gap-2 text-xs">
+                                                  <Badge variant="default">To Do: {statusCounts.Pending}</Badge>
+                                                  <Badge variant="info">In Progress: {statusCounts.InProgress}</Badge>
+                                                  <Badge variant="success">Done: {statusCounts.Completed}</Badge>
+                                              </div>
+                                          </div>
+                                          <ProgressBar progress={completionPercentage} />
+                                      </Card>
+                                  )}
+
               <TaskTable tasks={projectTasks} />
             </Card>
           )}
