@@ -1,12 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import UserLayout from "@/components/layout/UserLayout";
 import { useTasks, Task } from "@/hooks/useTasks";
-
 
 export default function ProjectTasksPage() {
     const { projectId } = useParams();
@@ -14,13 +13,11 @@ export default function ProjectTasksPage() {
     const { tasks, loading, error, fetchTasksByProject } = useTasks();
     const [projectTasks, setProjectTasks] = useState<Task[]>([]);
 
-
-
-    const normalizeStatus = (status: number | string) => {
-        if (status === 0) return "Pending";
-        if (status === 1) return "InProgress";
-        if (status === 2) return "Completed";
-        return String(status);
+    const normalizeStatus = (status: number | string): "Pending" | "InProgress" | "Completed" => {
+        if (status === 0 || status === "0") return "Pending";
+        if (status === 1 || status === "1") return "InProgress";
+        if (status === 2 || status === "2") return "Completed";
+        return "Pending";
     };
 
     useEffect(() => {
@@ -31,13 +28,6 @@ export default function ProjectTasksPage() {
             const data = await fetchTasksByProject(projectIdStr);
             if (!data) return;
 
-            const normalizeStatus = (status: number | string): "Pending" | "InProgress" | "Completed" => {
-                if (status === 0 || status === "0") return "Pending";
-                if (status === 1 || status === "1") return "InProgress";
-                if (status === 2 || status === "2") return "Completed";
-                return "Pending"; 
-            };
-
             const uniqueTasks: Task[] = Array.from(
                 new Map(
                     data.map(t => [
@@ -45,7 +35,7 @@ export default function ProjectTasksPage() {
                         {
                             ...t,
                             status: normalizeStatus(t.status),
-                        } as Task, 
+                        } as Task,
                     ])
                 ).values()
             );
@@ -56,81 +46,93 @@ export default function ProjectTasksPage() {
         loadTasks();
     }, [projectId]);
 
-
     const handleAddTask = () => {
         router.push(`/user/projects/${projectId}/add-task`);
     };
 
-    const TaskCard = ({ task }: { task: Task }) => {
-        let statusColor = "bg-gray-100 text-gray-800";
-        if (task.status === "Pending") statusColor = "bg-yellow-100 text-yellow-800";
-        else if (task.status === "InProgress") statusColor = "bg-blue-100 text-blue-800";
-        else if (task.status === "Completed") statusColor = "bg-green-100 text-green-800";
-
-        return (
-            <motion.div
-                key={task.taskId}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="bg-white p-4 rounded-xl shadow border border-gray-200 flex justify-between items-center"
-            >
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800">{task.title}</h3>
-                    <p className="text-gray-600">{task.description || "No description"}</p>
-                    <p className="text-sm text-gray-500 mt-1">Assignee: {task.assignee}</p>
-                </div>
-                <span
-                    className={`px-3 py-1 rounded-full text-sm font-medium ${statusColor}`}
-                >
-                    {task.status}
-                </span>
-            </motion.div>
-        );
+    const getStatusBadge = (status: string) => {
+        const statusMap: Record<string, { label: string; className: string }> = {
+            "Pending": { label: "To Do", className: "bg-gray-100 text-gray-700" },
+            "InProgress": { label: "In Progress", className: "bg-blue-100 text-blue-700" },
+            "Completed": { label: "Done", className: "bg-green-100 text-green-700" },
+        };
+        return statusMap[status] || { label: "Unknown", className: "bg-gray-100 text-gray-700" };
     };
 
     return (
         <UserLayout>
-            <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 py-10 px-6 sm:px-12">
-                <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="max-w-5xl mx-auto mb-8 text-center"
-                >
-                    <h1 className="text-4xl font-extrabold text-blue-700 mb-2 tracking-tight">
-                        Project Tasks
-                    </h1>
-                    <p className="text-gray-600 text-lg">
-                        View and manage tasks for this project
-                    </p>
-                </motion.div>
+            <div className="p-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="mb-4 text-sm text-gray-600">
+                        <Link href="/user/projects" className="hover:text-blue-600">Projects</Link>
+                        <span className="mx-2">/</span>
+                        <Link href={`/user/projects/${projectId}`} className="hover:text-blue-600">Project</Link>
+                        <span className="mx-2">/</span>
+                        <span className="text-gray-900 font-medium">Tasks</span>
+                    </div>
 
-                <div className="max-w-4xl mx-auto">
-                    <div className="flex justify-end mb-6">
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-2xl font-semibold text-gray-800">Project Tasks</h1>
                         <button
                             onClick={handleAddTask}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg shadow transition"
+                            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition text-sm font-medium"
                         >
-                            + Add Task
+                            Create task
                         </button>
                     </div>
 
-                    {loading ? (
-                        <div className="text-center text-gray-600 text-lg py-20">
-                            Loading tasks...
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+                            {error}
                         </div>
-                    ) : error ? (
-                        <div className="text-center text-red-600 text-lg py-20">{error}</div>
+                    )}
+
+                    {loading ? (
+                        <div className="bg-white rounded border border-gray-200 p-8 text-center">
+                            <p className="text-gray-500">Loading tasks...</p>
+                        </div>
                     ) : projectTasks.length === 0 ? (
-                        <div className="text-center text-gray-500 text-lg py-20">
-                            No tasks found for this project.
+                        <div className="bg-white rounded border border-gray-200 p-12 text-center">
+                            <p className="text-gray-600 mb-4">No tasks found for this project</p>
+                            <button
+                                onClick={handleAddTask}
+                                className="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition text-sm"
+                            >
+                                Create your first task
+                            </button>
                         </div>
                     ) : (
-                        <div className="grid gap-4">
-                            {projectTasks.map(task => (
-                                <TaskCard key={task.taskId} task={task} />
-                            ))}
+                        <div className="bg-white rounded border border-gray-200 overflow-hidden">
+                            <table className="w-full">
+                                <thead className="bg-gray-50 border-b border-gray-200">
+                                    <tr>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase">Task</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase">Assignee</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    {projectTasks.map(task => {
+                                        const statusBadge = getStatusBadge(task.status);
+                                        return (
+                                            <tr key={task.taskId} className="hover:bg-gray-50">
+                                                <td className="px-6 py-4">
+                                                    <div className="font-medium text-gray-900">{task.title}</div>
+                                                    <div className="text-sm text-gray-500 mt-1">{task.description || "No description"}</div>
+                                                </td>
+                                                <td className="px-6 py-4 text-sm text-gray-700">
+                                                    {task.assignee}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded ${statusBadge.className}`}>
+                                                        {statusBadge.label}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                 </div>

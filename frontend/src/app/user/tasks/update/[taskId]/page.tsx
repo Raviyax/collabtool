@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
 import { Task } from "@/hooks/useTasks";
@@ -14,7 +15,6 @@ export default function UpdateTaskPage() {
     const [task, setTask] = useState<Task | null>(null);
     const [loading, setLoading] = useState(false);
 
-    // helper to convert string -> enum number
     const getStatusCode = (status: string | number) => {
         switch (status) {
             case "Pending":
@@ -28,9 +28,7 @@ export default function UpdateTaskPage() {
         }
     };
 
-    // Fetch specific task by ID
     useEffect(() => {
-        console.log("[DEBUG] Task ID from URL params:", taskId);
         const fetchTask = async () => {
             if (!taskId) return;
             setLoading(true);
@@ -41,7 +39,6 @@ export default function UpdateTaskPage() {
                 const res = await api.get<Task>(`/taskservice/tasks/${taskId}`, {
                     headers: { Authorization: `Bearer ${token}` },
                 });
-                console.log("[DEBUG] Task data fetched:", res.data);
                 setTask(res.data);
             } catch (err) {
                 toast.error("Failed to load task details");
@@ -69,7 +66,6 @@ export default function UpdateTaskPage() {
             const token = getToken();
             if (!token) return logout();
 
-            // convert status to enum numeric before sending
             const payload = {
                 taskId: task.taskId,
                 title: task.title,
@@ -78,8 +74,6 @@ export default function UpdateTaskPage() {
                 status: getStatusCode(task.status),
                 projectId: task.projectId || "",
             };
-
-            console.log("[DEBUG] Sending payload:", payload);
 
             await api.put(`/taskservice/tasks/${task.taskId}`, payload, {
                 headers: { Authorization: `Bearer ${token}` },
@@ -96,8 +90,8 @@ export default function UpdateTaskPage() {
     if (loading) {
         return (
             <UserLayout>
-                <div className="flex justify-center items-center min-h-screen text-blue-700">
-                    Loading task details...
+                <div className="flex items-center justify-center p-8">
+                    <p className="text-gray-500">Loading task details...</p>
                 </div>
             </UserLayout>
         );
@@ -106,8 +100,8 @@ export default function UpdateTaskPage() {
     if (!task) {
         return (
             <UserLayout>
-                <div className="flex justify-center items-center min-h-screen text-red-600">
-                    Task not found.
+                <div className="flex items-center justify-center p-8">
+                    <p className="text-red-600">Task not found</p>
                 </div>
             </UserLayout>
         );
@@ -115,87 +109,93 @@ export default function UpdateTaskPage() {
 
     return (
         <UserLayout>
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-100 px-4 py-8">
-                <div className="w-full max-w-2xl bg-white shadow-2xl rounded-2xl p-8 text-gray-900">
-                    <h1 className="text-3xl font-bold text-blue-700 mb-6 text-center">
-                        Update Task
-                    </h1>
+            <div className="p-6">
+                <div className="max-w-2xl mx-auto">
+                    <div className="mb-4 text-sm text-gray-600">
+                        <Link href="/user/tasks" className="hover:text-blue-600">Tasks</Link>
+                        <span className="mx-2">/</span>
+                        <span className="text-gray-900 font-medium">Update Task</span>
+                    </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                Title
-                            </label>
-                            <input
-                                type="text"
-                                name="title"
-                                value={task.title}
-                                onChange={handleChange}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                                required
-                            />
-                        </div>
+                    <h1 className="text-2xl font-semibold text-gray-800 mb-6">Update Task</h1>
 
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                Description
-                            </label>
-                            <textarea
-                                name="description"
-                                value={task.description}
-                                onChange={handleChange}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 h-28 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                                required
-                            />
-                        </div>
+                    <div className="bg-white rounded border border-gray-200 p-6">
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Title
+                                </label>
+                                <input
+                                    type="text"
+                                    name="title"
+                                    value={task.title}
+                                    onChange={handleChange}
+                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                                    required
+                                />
+                            </div>
 
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                Assignee
-                            </label>
-                            <input
-                                type="text"
-                                name="assignee"
-                                value={task.assignee}
-                                onChange={handleChange}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                                required
-                            />
-                        </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Description
+                                </label>
+                                <textarea
+                                    name="description"
+                                    value={task.description}
+                                    onChange={handleChange}
+                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500 resize-none"
+                                    rows={4}
+                                    required
+                                />
+                            </div>
 
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-1">
-                                Status
-                            </label>
-                            <select
-                                name="status"
-                                value={task.status}
-                                onChange={handleChange}
-                                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
-                            >
-                                <option value="Pending">Pending</option>
-                                <option value="InProgress">In Progress</option>
-                                <option value="Completed">Completed</option>
-                            </select>
-                        </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Assignee
+                                </label>
+                                <input
+                                    type="text"
+                                    name="assignee"
+                                    value={task.assignee}
+                                    onChange={handleChange}
+                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                                    required
+                                />
+                            </div>
 
-                        <div className="flex justify-between mt-8">
-                            <button
-                                type="submit"
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
-                            >
-                                Save Changes
-                            </button>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Status
+                                </label>
+                                <select
+                                    name="status"
+                                    value={task.status}
+                                    onChange={handleChange}
+                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+                                >
+                                    <option value="Pending">To Do</option>
+                                    <option value="InProgress">In Progress</option>
+                                    <option value="Completed">Done</option>
+                                </select>
+                            </div>
 
-                            <button
-                                type="button"
-                                onClick={() => router.push("/user/tasks")}
-                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded-lg transition"
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
+                            <div className="flex gap-2 pt-4">
+                                <button
+                                    type="submit"
+                                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium"
+                                >
+                                    Save Changes
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => router.push("/user/tasks")}
+                                    className="border border-gray-300 hover:bg-gray-50 text-gray-700 px-4 py-2 rounded text-sm font-medium"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </UserLayout>
