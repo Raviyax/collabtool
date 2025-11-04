@@ -2,12 +2,14 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import toast from "react-hot-toast";
 import UserLayout from "@/components/layout/UserLayout";
 import ProjectForm from "@/components/projects/ProjectForm";
-import { useProjects, User } from "@/hooks/useProjects";
+import { useProjects } from "@/hooks/useProjects";
+import { User } from "@/types";
 import { getToken } from "@/lib/auth";
+import Card, { CardHeader } from "@/components/ui/Card";
+import Breadcrumb from "@/components/common/Breadcrumb";
 
 export default function CreateProjectPage() {
   const { createProject, fetchUsers } = useProjects();
@@ -22,8 +24,7 @@ export default function CreateProjectPage() {
     try {
       const payload = JSON.parse(atob(token.split(".")[1])) as { nameid: string };
       return payload.nameid;
-    } catch (err) {
-      console.error("Failed to decode token:", err);
+    } catch {
       return null;
     }
   }, []);
@@ -36,11 +37,8 @@ export default function CreateProjectPage() {
       if (fetchedUsers && Array.isArray(fetchedUsers)) {
         const otherUsers = fetchedUsers.filter((u) => u.userId !== currentUserId);
         setUsers(otherUsers);
-      } else {
-        setUsers([]);
       }
-    } catch (err) {
-      console.error("Error loading users:", err);
+    } catch {
       toast.error("Failed to load users");
     }
   }, [fetchUsers, currentUserId]);
@@ -50,13 +48,8 @@ export default function CreateProjectPage() {
   }, [loadUsers]);
 
   useEffect(() => {
-    if (currentUserId) {
-      setSelectedUserIds((prev) => {
-        if (!prev.includes(currentUserId)) {
-          return [...prev, currentUserId];
-        }
-        return prev;
-      });
+    if (currentUserId && !selectedUserIds.includes(currentUserId)) {
+      setSelectedUserIds([currentUserId]);
     }
   }, [currentUserId]);
 
@@ -88,8 +81,7 @@ export default function CreateProjectPage() {
         router.push("/user/projects");
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : typeof err === "string" ? err : "Failed to create project";
+      const message = err instanceof Error ? err.message : "Failed to create project";
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -100,18 +92,17 @@ export default function CreateProjectPage() {
     <UserLayout>
       <div className="min-h-screen bg-gray-50 p-6">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-4 text-sm text-gray-600">
-            <Link href="/user/projects" className="hover:text-blue-600">Projects</Link>
-            <span className="mx-2">/</span>
-            <span className="text-gray-900 font-medium">Create Project</span>
-          </div>
+          <Breadcrumb items={[
+            { label: "Projects", href: "/user/projects" },
+            { label: "Create Project" }
+          ]} />
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+          <Card className="p-6 mb-6">
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">Create Project</h1>
             <p className="text-gray-600">Start a new project and add team members</p>
-          </div>
+          </Card>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
+          <Card className="p-6 space-y-6">
             <ProjectForm submitLabel="Create" onSubmit={handleCreate} submitting={submitting} />
 
             <div>
@@ -128,13 +119,13 @@ export default function CreateProjectPage() {
                         onChange={() => toggleUserSelection(user.userId)}
                         className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                       />
-                      <span className="text-sm text-gray-700">{user.name}</span>
+                      <span className="text-sm text-gray-700">{user.name || user.username}</span>
                     </label>
                   ))
                 )}
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </UserLayout>

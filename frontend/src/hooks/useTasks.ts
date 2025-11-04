@@ -3,15 +3,8 @@
 import { useState, useRef, useCallback } from "react";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
-
-export interface Task {
-    taskId: string;
-    title: string;
-    description: string;
-    assignee: string;
-    status: "Pending" | "InProgress" | "Completed";
-    projectId: string;
-}
+import { Task } from "@/types";
+import { handleApiError } from "@/utils/helpers";
 
 export function useTasks() {
     const [tasks, setTasks] = useState<Task[]>([]);
@@ -20,11 +13,7 @@ export function useTasks() {
     const creatingRef = useRef(false);
 
     const handleError = (err: unknown, fallback = "Something went wrong") => {
-        let message = fallback;
-        if (typeof err === "object" && err !== null) {
-            const axiosError = err as { response?: { data?: { message?: string } } };
-            message = axiosError.response?.data?.message || message;
-        }
+        const message = handleApiError(err, fallback);
         setError(message);
         return message;
     };

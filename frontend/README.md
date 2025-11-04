@@ -1,36 +1,145 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Team Collaboration Tool - Frontend
 
-## Getting Started
+A fully standardized, production-ready React TypeScript frontend built with Next.js.
 
-First, run the development server:
+## 🎯 Project Standards
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **TypeScript** - 100% type-safe codebase
+- **Component-Based** - Reusable, composable components
+- **Clean Architecture** - Separation of concerns
+- **DRY Principle** - No code duplication
+- **Consistent Patterns** - Uniform code style
+
+## 📁 Structure
+
+```
+src/
+├── app/              # Next.js pages (13 pages)
+├── components/       # Reusable components (24 components)
+│   ├── auth/        # Authentication (3)
+│   ├── common/      # Shared utilities (6)
+│   ├── dashboard/   # Dashboard (1)
+│   ├── layout/      # Layouts (1)
+│   ├── projects/    # Projects (4)
+│   ├── tasks/       # Tasks (2)
+│   └── ui/          # Base UI (5)
+├── hooks/           # Custom React hooks (6)
+├── lib/             # Core utilities (2)
+├── types/           # TypeScript definitions (1)
+└── utils/           # Helper functions (1)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🧩 Component System
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### UI Layer (Base Components)
+- `Button` - Action buttons with variants
+- `Card` - Content containers
+- `Badge` - Status indicators
+- `Input` - Form inputs
+- `Select` - Dropdowns
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Common Layer (Shared Components)
+- `Avatar` - User avatars
+- `Breadcrumb` - Navigation breadcrumbs
+- `EmptyState` - Empty data states
+- `ErrorMessage` - Error displays
+- `LoadingSpinner` - Loading indicators
+- `PageHeader` - Page headers
 
-## Learn More
+### Feature Layer (Domain Components)
+- Projects: Header, Details, Form, TeamMembers
+- Tasks: Table, Form
+- Dashboard: Card
 
-To learn more about Next.js, take a look at the following resources:
+## 🔧 Development
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Install dependencies
+npm install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Run development server
+npm run dev
 
-## Deploy on Vercel
+# Build for production
+npm run build
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Start production server
+npm start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📝 Code Standards
+
+### Component Structure
+```tsx
+import { ComponentProps } from "@/types";
+import { Button, Card } from "@/components/ui";
+
+export default function MyComponent({ prop }: ComponentProps) {
+  return (
+    <Card>
+      <Button>Action</Button>
+    </Card>
+  );
+}
+```
+
+### Naming Conventions
+- Components: `PascalCase`
+- Functions: `camelCase`
+- Files: Match component name
+- Types: `PascalCase`
+
+### Import Order
+1. React/Next.js
+2. Third-party libraries
+3. Components
+4. Hooks
+5. Utils/Types
+
+## 🎨 Design System
+
+### Colors
+- Primary: Blue (#2563eb)
+- Success: Green (#16a34a)
+- Warning: Yellow (#ca8a04)
+- Danger: Red (#dc2626)
+- Gray: Neutral tones
+
+### Spacing
+- Consistent padding: p-4, p-6
+- Gap spacing: gap-2, gap-4, gap-6
+- Margin: mb-4, mb-6
+
+## 🔐 Authentication
+
+JWT-based authentication with token storage in localStorage.
+
+## 📡 API Integration
+
+Centralized API client in `lib/api.ts` using Axios.
+
+## 🚀 Features
+
+- User authentication (login/register)
+- Project management (CRUD)
+- Task management (CRUD)
+- Real-time meetings (Amazon Chime)
+- Team collaboration
+- Profile management
+
+## 📚 Documentation
+
+- `ARCHITECTURE.md` - Architecture patterns
+- `CLEAN_ARCHITECTURE.md` - Clean code standards
+
+## ✅ Quality Checklist
+
+- [x] All components typed
+- [x] No unused files
+- [x] No code duplication
+- [x] Consistent styling
+- [x] Error handling
+- [x] Loading states
+- [x] Empty states
+- [x] Responsive design
+- [x] Production-ready

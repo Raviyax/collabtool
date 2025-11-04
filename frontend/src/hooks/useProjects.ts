@@ -4,74 +4,15 @@ import { useState, useRef, useCallback } from "react";
 import { jwtDecode } from "jwt-decode";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
+import { Project, User, MeetingJoinInfo, JwtPayload, ProjectMember } from "@/types";
+import { handleApiError } from "@/utils/helpers";
 
-
-
-interface ActiveMeeting {
-  chimeMeetingId: string;
-  applicationMeetingId: string;
-}
-
-// Project type
-export interface Project {
-  projectId: string;
-  name: string;
-  description?: string;
-  createdBy: string;
-  members: {
-    userId: string;
-    username: string;
-    email: string;
-  }[];
-  activeMeeting?: ActiveMeeting | null;
-}
-
-// Frontend User type
-export interface User {
-  userId: string;
-  username: string;
-  name: string;
-  email: string;
-}
-
-// Type for the response from the Meeting Service API
-export interface MeetingJoinInfo {
-    meeting: {
-        meetingId: string;
-        externalMeetingId: string;
-        mediaPlacement: {
-            audioHostUrl: string;
-            audioFallbackUrl: string;
-            screenDataUrl: string;
-            screenSharingUrl: string;
-            screenViewingUrl: string;
-            signalingUrl: string;
-            turnControlUrl: string;
-        };
-    };
-    attendee: {
-        attendeeId: string;
-        externalUserId: string;
-        joinToken: string;
-    };
-}
-
-
-// API response for users
 type ApiUser = {
   userId: string;
   username: string;
   fullName?: string;
   name?: string;
   email: string;
-};
-
-// JWT payload type
-type JwtPayload = {
-  nameid: string;
-  name: string;
-  email: string;
-  role: string;
 };
 
 
@@ -95,11 +36,7 @@ export function useProjects() {
     };
 
     const handleError = (err: unknown, fallback = "Something went wrong") => {
-        let message = fallback;
-        if (typeof err === "object" && err !== null) {
-            const axiosError = err as { response?: { data?: { message?: string, title?: string } } };
-            message = axiosError.response?.data?.message || axiosError.response?.data?.title || message;
-        }
+        const message = handleApiError(err, fallback);
         setError(message);
         return message;
     };
@@ -137,7 +74,7 @@ export function useProjects() {
     }, []);
 
     const createProject = useCallback(
-        async (data: { name: string; description?: string; members?: { userId: string; username: string; email: string }[] }): Promise<Project | null> => {
+        async (data: { name: string; description?: string; members?: ProjectMember[] }): Promise<Project | null> => {
             if (creatingRef.current) return null;
             creatingRef.current = true;
 
