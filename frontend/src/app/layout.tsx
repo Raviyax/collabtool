@@ -2,8 +2,8 @@ import "./globals.css";
 import { ReactNode } from "react";
 
 export const metadata = {
-    title: "Auth App",
-    description: "Modern authentication UI with Next.js + Tailwind",
+    title: "Collab Tool",
+    description: "Modern Team Collaboration Tool",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
