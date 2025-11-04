@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import UserLayout from "@/components/layout/UserLayout";
 import ProjectForm from "@/components/projects/ProjectForm";
@@ -97,11 +98,20 @@ export default function CreateProjectPage() {
 
   return (
     <UserLayout>
-      <div className="p-6">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-6">Create Project</h1>
+      <div className="min-h-screen bg-gray-50 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-4 text-sm text-gray-600">
+            <Link href="/user/projects" className="hover:text-blue-600">Projects</Link>
+            <span className="mx-2">/</span>
+            <span className="text-gray-900 font-medium">Create Project</span>
+          </div>
 
-          <div className="bg-white rounded border border-gray-200 p-6 space-y-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+            <h1 className="text-2xl font-semibold text-gray-900 mb-2">Create Project</h1>
+            <p className="text-gray-600">Start a new project and add team members</p>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
             <ProjectForm submitLabel="Create" onSubmit={handleCreate} submitting={submitting} />
 
             <div>

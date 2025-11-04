@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import UserLayout from "@/components/layout/UserLayout";
 import { useTasks, Task } from "@/hooks/useTasks";
@@ -14,6 +13,13 @@ export default function ProjectTasksPage() {
     const { tasks, loading, error, fetchTasksByProject } = useTasks();
     const [projectTasks, setProjectTasks] = useState<Task[]>([]);
 
+    const normalizeStatus = (status: number | string): "Pending" | "InProgress" | "Completed" => {
+        if (status === 0 || status === "0") return "Pending";
+        if (status === 1 || status === "1") return "InProgress";
+        if (status === 2 || status === "2") return "Completed";
+        return "Pending";
+    };
+
     useEffect(() => {
         const loadTasks = async () => {
             if (!projectId) return;
@@ -21,13 +27,6 @@ export default function ProjectTasksPage() {
             const projectIdStr = Array.isArray(projectId) ? projectId[0] : projectId;
             const data = await fetchTasksByProject(projectIdStr);
             if (!data) return;
-
-            const normalizeStatus = (status: number | string): "Pending" | "InProgress" | "Completed" => {
-                if (status === 0 || status === "0") return "Pending";
-                if (status === 1 || status === "1") return "InProgress";
-                if (status === 2 || status === "2") return "Completed";
-                return "Pending";
-            };
 
             const uniqueTasks: Task[] = Array.from(
                 new Map(
@@ -51,118 +50,97 @@ export default function ProjectTasksPage() {
         router.push(`/user/projects/${projectId}/add-task`);
     };
 
-    const getStatusStyle = (status: string) => {
-        switch (status) {
-            case "Pending":
-                return "bg-yellow-200/30 text-yellow-800 border border-yellow-300";
-            case "InProgress":
-                return "bg-gray-200/30 text-gray-900 border border-gray-400";
-            case "Completed":
-                return "bg-green-200/30 text-green-800 border border-green-300";
-            default:
-                return "bg-gray-100 text-gray-700";
-        }
+    const getStatusBadge = (status: string) => {
+        const statusMap: Record<string, { label: string; className: string }> = {
+            "Pending": { label: "To Do", className: "bg-gray-100 text-gray-700" },
+            "InProgress": { label: "In Progress", className: "bg-blue-100 text-blue-700" },
+            "Completed": { label: "Done", className: "bg-green-100 text-green-700" },
+        };
+        return statusMap[status] || { label: "Unknown", className: "bg-gray-100 text-gray-700" };
     };
 
     return (
         <UserLayout>
-            <div className="min-h-screen bg-neutral-100 py-8 px-6 sm:px-10 transition-colors">
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="max-w-6xl mx-auto mb-6"
-                >
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <h1 className="text-3xl font-bold text-gray-900">Project Tasks</h1>
-                            <p className="text-gray-500 text-sm mt-1">
-                                Manage and track all tasks for this project.
-                            </p>
-                        </div>
-
-                        <button
-                            onClick={handleAddTask}
-                            className="bg-black hover:bg-gray-900 text-white px-5 py-2 rounded-xl font-medium shadow-md transition-all"
-                        >
-                            Create task
-                        </button>
+            <div className="min-h-screen bg-gray-50 p-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="mb-4 text-sm text-gray-600">
+                        <Link href="/user/projects" className="hover:text-blue-600">Projects</Link>
+                        <span className="mx-2">/</span>
+                        <Link href={`/user/projects/${projectId}`} className="hover:text-blue-600">Project</Link>
+                        <span className="mx-2">/</span>
+                        <span className="text-gray-900 font-medium">Tasks</span>
                     </div>
-                </motion.div>
 
-                {/* Content */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.6 }}
-                    className="max-w-6xl mx-auto bg-white/90 backdrop-blur-lg shadow-lg rounded-2xl overflow-hidden border border-gray-200"
-                >
-                    {loading ? (
-                        <div className="text-center text-gray-600 text-lg py-20">Loading tasks...</div>
-                    ) : error ? (
-                        <div className="text-center text-red-600 text-lg py-20">{error}</div>
-                    ) : projectTasks.length === 0 ? (
-                        <div className="text-center text-gray-600 py-20">
-                            <p className="mb-4">No tasks found for this project.</p>
+                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                        <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                                <h1 className="text-2xl font-semibold text-gray-900 mb-2">Project Tasks</h1>
+                                <p className="text-gray-600">Manage and track all tasks for this project</p>
+                            </div>
                             <button
                                 onClick={handleAddTask}
-                                className="bg-black hover:bg-gray-900 text-white px-5 py-2 rounded-xl font-medium shadow-md transition-all"
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium"
+                            >
+                                Create task
+                            </button>
+                        </div>
+                    </div>
+
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+                            {error}
+                        </div>
+                    )}
+
+                    {loading ? (
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
+                            <p className="text-gray-500">Loading tasks...</p>
+                        </div>
+                    ) : projectTasks.length === 0 ? (
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
+                            <p className="text-gray-600 mb-4">No tasks found for this project</p>
+                            <button
+                                onClick={handleAddTask}
+                                className="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition text-sm"
                             >
                                 Create your first task
                             </button>
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gray-100">
+                        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                            <table className="w-full">
+                                <thead className="bg-gray-50 border-b border-gray-200">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                            Title
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                            Description
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                            Assignee
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                                            Status
-                                        </th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Task</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Assignee</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody className="bg-white divide-y divide-gray-100">
-                                    {projectTasks.map((task, index) => (
-                                        <motion.tr
-                                            key={task.taskId}
-                                            initial={{ opacity: 0, y: 5 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.3, delay: index * 0.04 }}
-                                            className="hover:bg-gray-50 transition-all"
-                                        >
-                                            <td className="px-6 py-4 text-gray-900 font-medium">{task.title}</td>
-                                            <td className="px-6 py-4 text-gray-600 text-sm">
-                                                {task.description || "No description provided."}
-                                            </td>
-                                            <td className="px-6 py-4 text-gray-800 text-sm">
-                                                {task.assignee || "Unassigned"}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span
-                                                    className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(
-                                                        task.status
-                                                    )}`}
-                                                >
-                                                    {task.status}
-                                                </span>
-                                            </td>
-                                        </motion.tr>
-                                    ))}
+                                <tbody className="divide-y divide-gray-200">
+                                    {projectTasks.map(task => {
+                                        const statusBadge = getStatusBadge(task.status);
+                                        return (
+                                            <tr key={task.taskId} className="hover:bg-gray-50">
+                                                <td className="px-6 py-4">
+                                                    <div className="font-medium text-gray-900">{task.title}</div>
+                                                    <div className="text-sm text-gray-500 mt-1">{task.description || "No description"}</div>
+                                                </td>
+                                                <td className="px-6 py-4 text-sm text-gray-700">
+                                                    {task.assignee}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded ${statusBadge.className}`}>
+                                                        {statusBadge.label}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
                     )}
-                </motion.div>
+                </div>
             </div>
         </UserLayout>
     );
