@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import UserLayout from "@/components/layout/UserLayout";
 import { useProjects } from "@/hooks/useProjects";
@@ -8,7 +8,8 @@ import { getToken, logout } from "@/lib/auth";
 import toast from "react-hot-toast";
 
 export default function ProjectsPage() {
-    const { projects, loading, error, fetchProjectsByUser, deleteProject } = useProjects();
+    const { projects, loading, error, fetchProjectsByUser, deleteProject, fetchUsers, users } = useProjects();
+    const [userMap, setUserMap] = useState<Record<string, string>>({});
 
     useEffect(() => {
         const token = getToken();
@@ -17,7 +18,16 @@ export default function ProjectsPage() {
             return;
         }
         fetchProjectsByUser().catch(err => toast.error(err.message || "Failed to fetch projects"));
+        fetchUsers();
     }, []);
+
+    useEffect(() => {
+        const map: Record<string, string> = {};
+        users.forEach(u => {
+            map[u.userId] = u.username;
+        });
+        setUserMap(map);
+    }, [users]);
 
     const handleDelete = async (projectId: string) => {
         if (!confirm("Are you sure you want to delete this project?")) return;
@@ -46,79 +56,91 @@ export default function ProjectsPage() {
 
     return (
         <UserLayout>
-            <div className="min-h-screen w-full bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8">
-                <div className="flex flex-col sm:flex-row justify-between items-center mb-10 space-y-4 sm:space-y-0">
-                    <h1 className="text-4xl font-extrabold text-blue-700 tracking-tight">Projects</h1>
-                    <Link
-                        href="/user/projects/create"
-                        className="bg-blue-600 text-white px-6 py-3 rounded-lg shadow hover:bg-blue-700 hover:shadow-md transition-all font-semibold"
-                    >
-                        + New Project
-                    </Link>
-                </div>
-
-                {error && (
-                    <div className="bg-red-100 text-red-700 px-4 py-3 rounded-lg mb-6">
-                        ⚠️ {error}
-                    </div>
-                )}
-
-                {loading ? (
-                    <p className="text-gray-500 text-lg">Loading projects...</p>
-                ) : uniqueProjects.length === 0 ? (
-                    <div className="text-center mt-20">
-                        <p className="text-gray-600 text-lg mb-4">
-                            You don’t have any projects yet.
-                        </p>
+            <div className="min-h-screen w-full bg-gray-50 p-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex justify-between items-center mb-6">
+                        <h1 className="text-2xl font-semibold text-gray-800">Projects</h1>
                         <Link
                             href="/user/projects/create"
-                            className="bg-blue-600 text-white px-5 py-3 rounded-lg shadow hover:bg-blue-700 transition font-medium"
+                            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition font-medium text-sm"
                         >
-                            Create Your First Project
+                            Create project
                         </Link>
                     </div>
-                ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {uniqueProjects.map(project => (
-                            <div
-                                key={project.projectId}
-                                className="bg-white border border-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-200"
+
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+                            {error}
+                        </div>
+                    )}
+
+                    {loading ? (
+                        <div className="bg-white rounded border border-gray-200 p-8 text-center">
+                            <p className="text-gray-500">Loading projects...</p>
+                        </div>
+                    ) : uniqueProjects.length === 0 ? (
+                        <div className="bg-white rounded border border-gray-200 p-12 text-center">
+                            <p className="text-gray-600 mb-4">No projects found</p>
+                            <Link
+                                href="/user/projects/create"
+                                className="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition text-sm"
                             >
-                                <Link href={`/user/projects/${project.projectId}`}>
-                                    <h2 className="text-2xl font-bold text-blue-700 mb-2 hover:underline">
-                                        {project.name}
-                                    </h2>
-                                    <p className="text-gray-600 mb-4">
-                                        {project.description || "No description provided."}
-                                    </p>
-                                </Link>
-
-                                <div className="flex justify-between items-center mt-4 text-sm text-gray-500">
-                                    <span>👤 {project.createdBy || "Unknown"}</span>
-                                    <span>
-                                        👥 {project.members?.length || 0}{" "}
-                                        {project.members?.length === 1 ? "member" : "members"}
-                                    </span>
-                                </div>
-
-                                <div className="flex justify-end mt-4 gap-2">
-                                    <Link
-                                        href={`/user/projects/${project.projectId}`}
-                                        className="bg-blue-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition"
-                                    >
-                                        👁 View
-                                    </Link>
-                                    <button
-                                        onClick={() => handleDelete(project.projectId)}
-                                        className="bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition"
-                                    >
-                                        🗑 Delete
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                                Create your first project
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded border border-gray-200 overflow-hidden">
+                            <table className="w-full">
+                                <thead className="bg-gray-50 border-b border-gray-200">
+                                    <tr>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Name</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Key</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Lead</th>
+                                        <th className="text-left px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Members</th>
+                                        <th className="text-right px-6 py-3 text-xs font-medium text-gray-600 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-200">
+                                    {uniqueProjects.map(project => (
+                                        <tr key={project.projectId} className="hover:bg-gray-50 transition">
+                                            <td className="px-6 py-4">
+                                                <Link href={`/user/projects/${project.projectId}`} className="block">
+                                                    <div className="font-medium text-blue-600 hover:text-blue-800">{project.name}</div>
+                                                    <div className="text-sm text-gray-500 mt-1">{project.description || "No description"}</div>
+                                                </Link>
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-gray-600">
+                                                {project.projectId.substring(0, 8).toUpperCase()}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-gray-700">
+                                                {userMap[project.createdBy] || project.createdBy || "Unknown"}
+                                            </td>
+                                            <td className="px-6 py-4 text-sm text-gray-600">
+                                                {project.members?.length || 0}
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end gap-2">
+                                                    <Link
+                                                        href={`/user/projects/${project.projectId}`}
+                                                        className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                                                    >
+                                                        View
+                                                    </Link>
+                                                    <button
+                                                        onClick={() => handleDelete(project.projectId)}
+                                                        className="text-red-600 hover:text-red-800 text-sm font-medium"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
             </div>
         </UserLayout>
     );
