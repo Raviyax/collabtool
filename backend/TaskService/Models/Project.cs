@@ -8,10 +8,13 @@ namespace TaskService.Models
         public string ChimeMeetingId { get; set; } = string.Empty;
 
         [DynamoDBProperty]
-        public string ApplicationMeetingId { get; set; } = string.Empty; // This will be the ProjectId
+        public string ApplicationMeetingId { get; set; } = string.Empty;
 
         [DynamoDBProperty]
         public DateTime StartedAt { get; set; } = DateTime.UtcNow;
+
+        [DynamoDBProperty]
+        public string StartedBy { get; set; } = string.Empty;
     }
     [DynamoDBTable("Projects")]
     public class Project

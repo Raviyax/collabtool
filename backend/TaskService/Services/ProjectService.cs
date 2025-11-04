@@ -145,7 +145,8 @@ namespace TaskService.Services
             project.ActiveMeeting = new ActiveMeetingInfo
             {
                 ChimeMeetingId = joinInfo.Meeting.MeetingId,
-                ApplicationMeetingId = joinInfo.Meeting.ExternalMeetingId
+                ApplicationMeetingId = joinInfo.Meeting.ExternalMeetingId,
+                StartedBy = userId
             };
 
 

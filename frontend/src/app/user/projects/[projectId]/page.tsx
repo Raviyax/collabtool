@@ -9,8 +9,6 @@ import { useProjects, Project } from "@/hooks/useProjects";
 import api from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
-type LocalProject = Project & { activeMeeting?: any };
-
 interface MemberDetail {
   userId: string;
   username: string;
@@ -21,11 +19,14 @@ interface MemberDetail {
 export default function ProjectViewPage() {
   const { projectId } = useParams();
   const router = useRouter();
-  const { fetchProjectsByUser, startOrJoinMeeting, loading } = useProjects();
-  const [project, setProject] = useState<LocalProject | null>(null);
+  const { fetchProjectsByUser, startOrJoinMeeting, endMeeting, loading } = useProjects();
+  const [project, setProject] = useState<Project | null>(null);
   const [memberDetails, setMemberDetails] = useState<MemberDetail[]>([]);
+  const [creatorName, setCreatorName] = useState<string>("");
+  const [meetingStarterName, setMeetingStarterName] = useState<string>("");
   const [error, setError] = useState("");
   const [isMeetingLoading, setIsMeetingLoading] = useState(false);
+  const [isEndingMeeting, setIsEndingMeeting] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -44,19 +45,34 @@ export default function ProjectViewPage() {
 
         if (mounted) setProject(foundProject);
 
-        // Fetch member details
+        // Fetch member details including creator and meeting starter
         const memberIds = foundProject.members.map((m) => 
           typeof m === "string" ? m : m.userId
         ).filter(Boolean);
 
-        if (memberIds.length > 0) {
+        const meetingStarterId = foundProject.activeMeeting && typeof foundProject.activeMeeting === 'object' && 'startedBy' in foundProject.activeMeeting 
+          ? (foundProject.activeMeeting as any).startedBy 
+          : undefined;
+
+        const allUserIds = [...new Set([...memberIds, foundProject.createdBy, meetingStarterId].filter(Boolean))];
+
+        if (allUserIds.length > 0) {
           const token = getToken();
           const response = await api.post<MemberDetail[]>(
             "/profile/by-ids",
-            memberIds,
+            allUserIds,
             { headers: { Authorization: `Bearer ${token}` } }
           );
-          if (mounted) setMemberDetails(response.data);
+          if (mounted) {
+            setMemberDetails(response.data);
+            const creator = response.data.find(u => u.userId === foundProject.createdBy);
+            setCreatorName(creator?.fullName || creator?.username || foundProject.createdBy);
+            
+            if (meetingStarterId) {
+              const starter = response.data.find(u => u.userId === meetingStarterId);
+              setMeetingStarterName(starter?.fullName || starter?.username || "");
+            }
+          }
         }
       } catch (err) {
         if (mounted) {
@@ -94,6 +110,28 @@ export default function ProjectViewPage() {
       console.error(err);
     } finally {
       setIsMeetingLoading(false);
+    }
+  };
+
+  const handleEndMeeting = async () => {
+    if (!project) return;
+
+    setIsEndingMeeting(true);
+    const toastId = toast.loading("Ending meeting...");
+
+    try {
+      const success = await endMeeting(project.projectId);
+      if (success) {
+        toast.success("Meeting ended successfully!", { id: toastId });
+        window.location.reload();
+      } else {
+        throw new Error("Failed to end meeting.");
+      }
+    } catch (err) {
+      toast.error("Could not end the meeting.", { id: toastId });
+      console.error(err);
+    } finally {
+      setIsEndingMeeting(false);
     }
   };
 
@@ -147,6 +185,15 @@ export default function ProjectViewPage() {
                 >
                   {project.activeMeeting ? "Join Meeting" : "Start Meeting"}
                 </button>
+                {project.activeMeeting && (
+                  <button
+                    onClick={handleEndMeeting}
+                    disabled={isEndingMeeting}
+                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-medium disabled:opacity-50"
+                  >
+                    End Meeting
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -182,8 +229,22 @@ export default function ProjectViewPage() {
                   </div>
                   <div>
                     <dt className="text-sm font-medium text-gray-500">Created By</dt>
-                    <dd className="text-sm text-gray-900 mt-1">{project.createdBy}</dd>
+                    <dd className="text-sm text-gray-900 mt-1">{creatorName || "Loading..."}</dd>
                   </div>
+                  {project.activeMeeting && (
+                    <div>
+                      <dt className="text-sm font-medium text-gray-500">Active Meeting</dt>
+                      <dd className="text-sm text-gray-900 mt-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                          <span>In Progress</span>
+                        </div>
+                        {meetingStarterName && (
+                          <p className="text-xs text-gray-500 mt-1">Started by {meetingStarterName}</p>
+                        )}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </div>
             </div>

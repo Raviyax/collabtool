@@ -253,6 +253,28 @@ export function useProjects() {
         []
     );
 
+    const endMeeting = useCallback(
+        async (projectId: string): Promise<boolean> => {
+            setError("");
+            try {
+                const token = getToken();
+                if (!token) {
+                    logout();
+                    return false;
+                }
+
+                await api.delete(
+                    `/taskservice/projects/${projectId}/meetings`,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                );
+                
+                return true;
+            } catch (err) {
+                throw new Error(handleError(err, "Failed to end the meeting"));
+            }
+        },
+        []
+    );
 
     return {
         projects,
@@ -263,6 +285,7 @@ export function useProjects() {
         createProject,
         deleteProject,
         fetchUsers,
-        startOrJoinMeeting, // Expose the new function
+        startOrJoinMeeting,
+        endMeeting,
     };
 }
