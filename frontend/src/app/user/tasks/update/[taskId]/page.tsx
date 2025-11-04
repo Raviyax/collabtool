@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
 import { Task } from "@/types";
+import { useProjects } from "@/hooks/useProjects";
 import UserLayout from "@/components/layout/UserLayout";
 import toast from "react-hot-toast";
 import Card from "@/components/ui/Card";
@@ -18,15 +19,21 @@ import ErrorMessage from "@/components/common/ErrorMessage";
 export default function UpdateTaskPage() {
   const { taskId } = useParams();
   const router = useRouter();
+  const { fetchProjectsByUser } = useProjects();
   const [task, setTask] = useState<Task | null>(null);
+  const [projectName, setProjectName] = useState("");
   const [loading, setLoading] = useState(false);
 
   const getStatusCode = (status: string) => {
     switch (status) {
-      case "Pending": return 0;
-      case "InProgress": return 1;
-      case "Completed": return 2;
-      default: return 0;
+      case "Pending":
+        return 0;
+      case "InProgress":
+        return 1;
+      case "Completed":
+        return 2;
+      default:
+        return 0;
     }
   };
 
@@ -42,6 +49,17 @@ export default function UpdateTaskPage() {
           headers: { Authorization: `Bearer ${token}` },
         });
         setTask(res.data);
+
+        // Fetch project name
+        if (res.data.projectId) {
+          const projects = await fetchProjectsByUser();
+          const project = projects.find(
+            (p) => p.projectId === res.data.projectId
+          );
+          if (project) {
+            setProjectName(project.name);
+          }
+        }
       } catch {
         toast.error("Failed to load task details");
       } finally {
@@ -51,7 +69,11 @@ export default function UpdateTaskPage() {
     fetchTask();
   }, [taskId]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
     if (!task) return;
     const { name, value } = e.target;
     setTask((prev) => (prev ? { ...prev, [name]: value } : prev));
@@ -105,16 +127,24 @@ export default function UpdateTaskPage() {
 
   return (
     <UserLayout>
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="p-6">
         <div className="max-w-7xl mx-auto">
-          <Breadcrumb items={[
-            { label: "Tasks", href: "/user/tasks" },
-            { label: "Update Task" }
-          ]} />
+          <Breadcrumb
+            items={[
+              { label: "Tasks", href: "/user/tasks" },
+              { label: "Update Task" },
+            ]}
+          />
 
           <Card className="p-6 mb-6">
-            <h1 className="text-2xl font-semibold text-gray-900 mb-2">Update Task</h1>
-            <p className="text-gray-600">Modify task details and status</p>
+            <h1 className="text-2xl font-semibold text-[#172b4d] mb-2">
+              Update Task
+            </h1>
+            <p className="text-[#5e6c84]">
+              {projectName && (
+                <span className="font-medium">Project: {projectName}</span>
+              )}
+            </p>
           </Card>
 
           <Card className="p-6">
@@ -124,16 +154,19 @@ export default function UpdateTaskPage() {
                 name="title"
                 value={task.title}
                 onChange={handleChange}
+                className="text-[#172b4d]"
                 required
               />
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-xs font-semibold text-[#5e6c84] mb-1 uppercase">
+                  Description
+                </label>
                 <textarea
                   name="description"
                   value={task.description}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full border border-[#dfe1e6] rounded px-3 py-2 text-sm text-[#172b4d] bg-[#fafbfc] focus:outline-none focus:border-[#0052cc] focus:bg-white resize-none"
                   rows={4}
                   required
                 />
@@ -144,6 +177,7 @@ export default function UpdateTaskPage() {
                 name="assignee"
                 value={task.assignee}
                 onChange={handleChange}
+                className="text-[#172b4d]"
                 required
               />
 
@@ -152,16 +186,21 @@ export default function UpdateTaskPage() {
                 name="status"
                 value={task.status}
                 onChange={handleChange}
+                className="text-[#172b4d]"
                 options={[
                   { value: "Pending", label: "To Do" },
                   { value: "InProgress", label: "In Progress" },
-                  { value: "Completed", label: "Done" }
+                  { value: "Completed", label: "Done" },
                 ]}
               />
 
               <div className="flex gap-2 pt-4">
                 <Button type="submit">Save Changes</Button>
-                <Button type="button" variant="secondary" onClick={() => router.push("/user/tasks")}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => router.push("/user/tasks")}
+                >
                   Cancel
                 </Button>
               </div>
