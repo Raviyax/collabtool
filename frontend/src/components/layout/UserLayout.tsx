@@ -12,6 +12,7 @@ import {
     BellIcon,
     VideoCameraIcon,
     ArrowRightOnRectangleIcon,
+    ClipboardDocumentListIcon,
 } from "@heroicons/react/24/outline";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
@@ -62,7 +63,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                 {/* Brand */}
                 <div className="flex items-center justify-center md:justify-start px-4 h-16 font-bold text-xl">
                     <span className={`${sidebarExpanded ? "opacity-100" : "opacity-0"} transition-all duration-300`}>
-                        Team Collaboration Tool
+                         Collab Tool
                     </span>
                 </div>
 
@@ -72,10 +73,9 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
                         <SidebarItem icon={<HomeIcon className="w-6 h-6" />} label="Dashboard" href="/user/dashboard" expanded={sidebarExpanded} />
                         <SidebarItem icon={<UserCircleIcon className="w-6 h-6" />} label="Profile" href="/user/profile" expanded={sidebarExpanded} />
                         <SidebarItem icon={<ClipboardDocumentCheckIcon className="w-6 h-6" />} label="Projects" href="/user/projects" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<UsersIcon className="w-6 h-6" />} label="Collaboration" href="/collaboration" expanded={sidebarExpanded} />
+                        <SidebarItem icon={<ClipboardDocumentListIcon className="w-6 h-6" />} label="Tasks" href="/user/tasks" expanded={sidebarExpanded} />
                         <SidebarItem icon={<VideoCameraIcon className="w-6 h-6" />} label="Meetings" href="/meetings" expanded={sidebarExpanded} />
                         <SidebarItem icon={<BellIcon className="w-6 h-6" />} label="Notifications" href="/notifications" expanded={sidebarExpanded} />
-                        <SidebarItem icon={<Cog6ToothIcon className="w-6 h-6" />} label="Settings" href="/settings" expanded={sidebarExpanded} />
                     </nav>
 
                 </nav>

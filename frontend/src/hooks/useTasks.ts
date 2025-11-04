@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { getToken, logout } from "@/lib/auth";
 import api from "@/lib/api";
 
@@ -73,5 +73,79 @@ export function useTasks() {
         }
     };
 
-    return { tasks, loading, error, fetchTasksByProject, createTask };
+    const fetchTasksByUser = useCallback(async (userEmail: string) => {
+        setLoading(true);
+        setError("");
+        try {
+            const token = getToken();
+            if (!token) return logout();
+
+            const res = await api.get<Task[]>(`/taskservice/tasks/user/${userEmail}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            const map = new Map<string, Task>();
+            res.data.forEach(task => map.set(task.taskId, task));
+            const uniqueTasks = Array.from(map.values());
+
+            setTasks(uniqueTasks);
+            console.log("[DEBUG] Fetched and deduplicated tasks:", uniqueTasks);
+
+            return uniqueTasks;
+        } catch (err) {
+            handleError(err, "Failed to fetch tasks for user");
+            return [];
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const deleteTask = async (taskId: string) => {
+        setError("");
+        try {
+            const token = getToken();
+            if (!token) return logout();
+
+            await api.delete(`/taskservice/tasks/${taskId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            // Remove deleted task from state
+            setTasks(prev => prev.filter(task => task.taskId !== taskId));
+            return true;
+        } catch (err) {
+            handleError(err, "Failed to delete task");
+            return false;
+        }
+    };
+
+    const updateTaskStatus = async (taskId: string, newStatus: "Pending" | "InProgress" | "Completed") => {
+        setError("");
+        try {
+            const token = getToken();
+            if (!token) return logout();
+
+            const res = await api.put<Task>(
+                `/taskservice/tasks/${taskId}`,
+                { status: newStatus },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            setTasks(prev =>
+                prev.map(task =>
+                    task.taskId === taskId
+                        ? { ...task, status: newStatus } 
+                        : task
+                )
+            );
+
+            return res.data;
+        } catch (err) {
+            handleError(err, "Failed to update task status");
+            return null;
+        }
+    };
+
+
+    return { tasks, loading, error, fetchTasksByProject, createTask, fetchTasksByUser, updateTaskStatus, deleteTask };
 }

@@ -12,13 +12,13 @@ export default function HomePage() {
         </h1>
         <nav className="space-x-4">
           <Link
-            href="/login"
+            href="/user/login"
             className="px-4 py-2 rounded-md border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white transition"
           >
             Login
           </Link>
           <Link
-            href="/register"
+            href="/user/register"
             className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition"
           >
             Sign Up
