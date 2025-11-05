@@ -1,4 +1,4 @@
-// Controllers/MeetingsController.cs
+
 using MeetingService.Dtos;
 using MeetingService.Services;
 using Microsoft.AspNetCore.Mvc;

@@ -1,4 +1,4 @@
-// Services/ChimeMeetingService.cs
+
 using Amazon.ChimeSDKMeetings;
 using Amazon.ChimeSDKMeetings.Model;
 using MeetingService.Data;

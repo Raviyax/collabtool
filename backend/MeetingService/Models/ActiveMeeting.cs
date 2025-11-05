@@ -1,4 +1,4 @@
-// Models/ActiveMeeting.cs
+
 namespace MeetingService.Models
 {
     public class ActiveMeeting
