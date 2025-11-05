@@ -1,7 +1,7 @@
 services:
   apigatewayservice:
     container_name: apigatewayservice
-    image: raviyax/apigatewayservice:latest
+    build: ./backend/ApiGatewayService
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
@@ -18,7 +18,7 @@ services:
 
   authservice:
     container_name: authservice
-    image: raviyax/authservice:latest
+    build: ./backend/AuthService
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
@@ -28,7 +28,7 @@ services:
 
   meetingservice:
     container_name: meetingservice
-    image: raviyax/meetingservice:latest
+    build: ./backend/MeetingService
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
@@ -41,7 +41,7 @@ services:
 
   taskservice:
     container_name: taskservice
-    image: raviyax/taskservice:latest
+    build: ./backend/TaskService
     restart: always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
@@ -54,7 +54,7 @@ services:
 
   collaborationtoolfrontend:
     container_name: collaborationtoolfrontend
-    image: raviyax/collaborationtool-frontend:latest
+    build: ./frontend
     restart: always
     environment:
       - BACKEND_URL=${BACKEND_URL}
