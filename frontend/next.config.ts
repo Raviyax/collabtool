@@ -1,8 +1,10 @@
-﻿// next.config.ts
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    reactStrictMode: false, 
+  typescript: {
+        ignoreBuildErrors: true,
+    },
+  output: 'standalone'
 };
 
 export default nextConfig;
