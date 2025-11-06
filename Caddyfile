@@ -1,9 +1,18 @@
-api.collabtool.raviyax.dpdns.org {
+api.raviyax.dpdns.org {
     reverse_proxy apigatewayservice:8888
     tls raviyax@raviyax.dpdns.org
+    log {
+        output file /var/log/caddy/access.log
+        format json
+    }
 }
 
 collabtool.raviyax.dpdns.org {
     reverse_proxy collaborationtoolfrontend:3000
     tls raviyax@raviyax.dpdns.org
+    log {
+        output file /var/log/caddy/access.log
+        format json
+    }
 }
+
