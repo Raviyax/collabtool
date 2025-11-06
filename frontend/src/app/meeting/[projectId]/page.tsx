@@ -158,6 +158,11 @@ export default function MeetingPage() {
         setVideoDevices(videoInputs);
         setAudioOutputDevices(audioOutputs);
 
+        const audioElement = audioElementRef.current;
+        if (audioElement) {
+          session.audioVideo.bindAudioElement(audioElement);
+        }
+
         if (audioInputs.length > 0) {
           await session.audioVideo.startAudioInput(audioInputs[0].deviceId);
           setSelectedAudioInput(audioInputs[0].deviceId);
@@ -168,17 +173,10 @@ export default function MeetingPage() {
           setSelectedAudioOutput(audioOutputs[0].deviceId);
         }
 
-        const audioElement = audioElementRef.current;
-        if (audioElement) {
-          session.audioVideo.bindAudioElement(audioElement);
-        }
-
         setupObservers(session);
         await session.audioVideo.start();
-
-        if (audioInputs.length > 0) {
-          session.audioVideo.realtimeUnmuteLocalAudio();
-        }
+        session.audioVideo.realtimeUnmuteLocalAudio();
+        setIsAudioMuted(false);
 
         setMeetingSession(session);
         setIsLoading(false);
@@ -284,7 +282,11 @@ export default function MeetingPage() {
 
   const changeAudioInput = async (deviceId: string) => {
     if (!meetingSession) return;
+    const wasMuted = isAudioMuted;
     await meetingSession.audioVideo.startAudioInput(deviceId);
+    if (!wasMuted) {
+      meetingSession.audioVideo.realtimeUnmuteLocalAudio();
+    }
     setSelectedAudioInput(deviceId);
     toast.success("Microphone changed");
   };
