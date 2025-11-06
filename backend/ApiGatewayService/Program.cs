@@ -10,9 +10,9 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CorsPolicy",
         builder => builder
-            .AllowAnyOrigin()   // Allow any domain
-            .AllowAnyMethod()   // Allow any HTTP method (GET, POST, etc.)
-            .AllowAnyHeader()); // Allow any header
+            .WithOrigins("https://collabtool.raviyax.dpdns.org")
+            .AllowAnyMethod()
+            .AllowAnyHeader());
 });
 
 
