@@ -1,4 +1,4 @@
-// Dtos/MeetingResponseDto.cs
+
 namespace MeetingService.Dtos
 {
     public class MeetingResponseDto

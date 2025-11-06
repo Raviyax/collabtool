@@ -1,6 +1,6 @@
-// Controllers/MeetingsController.cs
 using MeetingService.Dtos;
 using MeetingService.Services;
+using MeetingService.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MeetingService.Controllers
@@ -21,40 +21,21 @@ namespace MeetingService.Controllers
         [HttpPost("join")]
         public async Task<IActionResult> Join([FromBody] CreateMeetingRequest request)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
+            if (!ModelState.IsValid) throw new BadRequestException("Invalid meeting request data.");
+            if (string.IsNullOrEmpty(request.MeetingName)) throw new BadRequestException("Meeting name is required.");
+            if (string.IsNullOrEmpty(request.AttendeeName)) throw new BadRequestException("Attendee name is required.");
 
-            try
-            {
-                var joinInfo = await _chimeService.CreateOrJoinMeetingAsync(request);
-                if (joinInfo == null)
-                {
-                    return NotFound();
-                }
-                return Ok(joinInfo);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "An unexpected error occurred while trying to join meeting '{MeetingName}'.", request.MeetingName);
-                return StatusCode(500, $"An error occurred: {ex.Message}");
-            }
+            var joinInfo = await _chimeService.CreateOrJoinMeetingAsync(request);
+            if (joinInfo == null) throw new NotFoundException("Meeting not found.");
+            return Ok(joinInfo);
         }
 
         [HttpDelete("{meetingName}")]
         public async Task<IActionResult> End(string meetingName)
         {
-            try
-            {
-                await _chimeService.EndMeetingAsync(meetingName);
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "An unexpected error occurred while trying to end meeting '{MeetingName}'.", meetingName);
-                return StatusCode(500, $"An error occurred: {ex.Message}");
-            }
+            if (string.IsNullOrEmpty(meetingName)) throw new BadRequestException("Meeting name is required.");
+            await _chimeService.EndMeetingAsync(meetingName);
+            return NoContent();
         }
     }
 }

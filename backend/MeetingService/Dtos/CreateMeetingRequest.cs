@@ -1,4 +1,4 @@
-// Dtos/CreateMeetingRequest.cs
+
 using System.ComponentModel.DataAnnotations;
 
 namespace MeetingService.Dtos

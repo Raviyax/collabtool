@@ -17,6 +17,7 @@ namespace AuthService.Services
             _issuer = config["Jwt:Issuer"]!;
         }
 
+        //Generates JWT access token for authenticated user
         public string GenerateToken(User user)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
