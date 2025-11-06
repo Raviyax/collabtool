@@ -1,4 +1,4 @@
-@ApiGatewayService_HostAddress = http://localhost:8080
+@ApiGatewayService_HostAddress = http://localhost:8888
 
 GET {{ApiGatewayService_HostAddress}}/weatherforecast/
 Accept: application/json
