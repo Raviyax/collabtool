@@ -1,67 +1,71 @@
 {
   "Routes": [
     {
-
       "DownstreamPathTemplate": "/api/taskservice/tasks/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
-        {
-          "Host": "taskservice",
-          "Port": 8888
-        }
+        { "Host": "taskservice", "Port": 8888 }
       ],
       "UpstreamPathTemplate": "/api/taskservice/tasks/{everything}",
       "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE", "OPTIONS" ],
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer",
         "AllowedScopes": []
+      },
+      "AddHeadersToUpstream": {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Authorization,Content-Type",
+        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
       }
     },
     {
-
       "DownstreamPathTemplate": "/api/taskservice/projects/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
-        {
-          "Host": "taskservice",
-          "Port": 8888
-        }
+        { "Host": "taskservice", "Port": 8888 }
       ],
       "UpstreamPathTemplate": "/api/taskservice/projects/{everything}",
       "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE", "OPTIONS" ],
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer",
         "AllowedScopes": []
+      },
+      "AddHeadersToUpstream": {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Authorization,Content-Type",
+        "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS"
       }
     },
     {
-
       "DownstreamPathTemplate": "/api/auth/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
-        {
-          "Host": "authservice",
-          "Port": 8888
-        }
+        { "Host": "authservice", "Port": 8888 }
       ],
       "UpstreamPathTemplate": "/api/auth/{everything}",
-      "UpstreamHttpMethod": [ "GET", "POST" ,"OPTIONS"]
+      "UpstreamHttpMethod": [ "GET", "POST", "OPTIONS" ],
+      "AddHeadersToUpstream": {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Authorization,Content-Type",
+        "Access-Control-Allow-Methods": "GET,POST,OPTIONS"
+      }
     },
     {
-
       "DownstreamPathTemplate": "/api/profile/{everything}",
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
-        {
-          "Host": "authservice",
-          "Port": 8888
-        }
+        { "Host": "authservice", "Port": 8888 }
       ],
       "UpstreamPathTemplate": "/api/profile/{everything}",
-      "UpstreamHttpMethod": [ "GET", "PUT", "OPTIONS","POST", "DELETE" ],
+      "UpstreamHttpMethod": [ "GET", "PUT", "POST", "DELETE", "OPTIONS" ],
       "AuthenticationOptions": {
         "AuthenticationProviderKey": "Bearer",
         "AllowedScopes": []
+      },
+      "AddHeadersToUpstream": {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Authorization,Content-Type",
+        "Access-Control-Allow-Methods": "GET,PUT,POST,DELETE,OPTIONS"
       }
     }
   ],
