@@ -44,18 +44,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Add authorization policies
 builder.Services.AddAuthorization();
 
-// Configure CORS to allow frontend requests
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontend", policy =>
-    {
-        policy.WithOrigins(builder.Configuration["FRONTEND_URL"]!)
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
-});
-
 // Add controllers and Swagger for API docs
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

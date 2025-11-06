@@ -15,17 +15,6 @@ builder.Services.AddAWSService<IAmazonChimeSDKMeetings>();
 builder.Services.AddSingleton<IMeetingRepository, InMemoryMeetingRepository>();
 builder.Services.AddScoped<IChimeMeetingService, ChimeMeetingService>();
 
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(
-        policy =>
-        {
-            policy.WithOrigins(builder.Configuration["FRONTEND_URL"]!)
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
-        });
-});
-
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
