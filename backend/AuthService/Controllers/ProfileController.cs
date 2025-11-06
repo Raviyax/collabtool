@@ -19,6 +19,7 @@ namespace AuthService.Controllers
             _profileService = profileService;
         }
 
+        //Get current logged in user's profile
         [HttpGet]
         public IActionResult GetProfile()
         {
@@ -31,6 +32,7 @@ namespace AuthService.Controllers
             return Ok(user);
         }
 
+        //Update the logged in user's profile
         [HttpPut("update")]
         public IActionResult UpdateProfile([FromBody] UpdateProfileRequestDto request)
         {
@@ -44,6 +46,7 @@ namespace AuthService.Controllers
             return Ok(new { message = "Profile updated successfully", user = updatedUser });
         }
 
+        //Get all users
         [HttpGet("all")]
         public IActionResult GetAllUsers()
         {
@@ -51,7 +54,8 @@ namespace AuthService.Controllers
             return Ok(users);
         }
 
-        [HttpPost("by-ids")]
+       // Get multiple users by their IDs
+       [HttpPost("by-ids")]
         public IActionResult GetUsersByIds([FromBody] List<string> userIds)
         {
             if (userIds == null || !userIds.Any()) throw new BadRequestException("User IDs are required.");

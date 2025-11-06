@@ -17,6 +17,7 @@ namespace AuthService.Services
             _mapper = mapper;
         }
 
+        //Get a single user profile by username
         public UserResponseDto? GetProfile(string username)
         {
             var user = _context.Users.FirstOrDefault(u => u.Username == username);
@@ -25,6 +26,7 @@ namespace AuthService.Services
             return _mapper.Map<UserResponseDto>(user);
         }
 
+        // Update logged in user's profile details
         public UserResponseDto? UpdateProfile(string username, UpdateProfileRequestDto request)
         {
             var user = _context.Users.FirstOrDefault(u => u.Username == username);
@@ -37,7 +39,7 @@ namespace AuthService.Services
             _context.SaveChanges();
             return _mapper.Map<UserResponseDto>(user);
         }
-
+        //Get list of all users
         public List<UserResponseDto> GetAllUsers()
         {
             var users = _context.Users.ToList();
@@ -55,6 +57,7 @@ namespace AuthService.Services
             }).ToList();
         }
 
+        //Get multiple users by their ID list
         public List<UserResponseDto> GetUsersByIds(List<string> userIds)
         {
             var ids = userIds.Select(id => int.TryParse(id, out var intId) ? intId : 0)
