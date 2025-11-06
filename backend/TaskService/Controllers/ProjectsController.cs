@@ -22,6 +22,7 @@ namespace TaskService.Controllers
             _projectService = projectService;
         }
 
+        //Get all projects where a specific user is a member
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<IEnumerable<Project>>> GetProjectsByUser(string userId)
         {
@@ -30,6 +31,7 @@ namespace TaskService.Controllers
             return Ok(projects);
         }
 
+        // Get a single project by project ID
         [HttpGet("{id}")]
         public async Task<ActionResult<Project>> GetProject(string id)
         {
@@ -39,6 +41,7 @@ namespace TaskService.Controllers
             return Ok(project);
         }
 
+        //Create a new project
         [HttpPost]
         public async Task<ActionResult<Project>> CreateProject(CreateProjectRequest request)
         {
@@ -48,6 +51,7 @@ namespace TaskService.Controllers
             return CreatedAtAction(nameof(GetProject), new { id = project.ProjectId }, project);
         }
 
+        //Update an existing project by ID
         [HttpPut("{id}")]
         public async Task<ActionResult<Project>> UpdateProject(string id, Project project)
         {
@@ -58,6 +62,7 @@ namespace TaskService.Controllers
             return Ok(updated);
         }
 
+        //Add a user as a member to the project
         [HttpPost("{id}/members")]
         public async Task<ActionResult<Project>> AddMember(string id, AddMemberRequest request)
         {
@@ -68,6 +73,7 @@ namespace TaskService.Controllers
             return Ok(project);
         }
 
+        //Remove a user from project members
         [HttpDelete("{id}/members/{userId}")]
         public async Task<ActionResult<Project>> RemoveMember(string id, string userId)
         {
@@ -78,6 +84,7 @@ namespace TaskService.Controllers
             return Ok(project);
         }
 
+        //Delete a project completely
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteProject(string id)
         {
@@ -87,6 +94,7 @@ namespace TaskService.Controllers
             return NoContent();
         }
 
+        //Get all projects in the system
         [HttpGet("all")]
         public async Task<ActionResult<IEnumerable<Project>>> GetAllProjects()
         {
@@ -94,6 +102,8 @@ namespace TaskService.Controllers
             return Ok(projects);
         }
 
+        //Start or join a meeting inside a project
+        // Only logged in user can start/join, username & ID read from JWT token
         [HttpPost("{id}/meetings/start")]
         public async Task<ActionResult<MeetingJoinInfo>> StartMeeting(string id)
         {
@@ -110,7 +120,7 @@ namespace TaskService.Controllers
             return Ok(result);
         }
 
-
+        //End a meeting in a project (only allowed if user is authenticated)
         [HttpDelete("{id}/meetings")]
         public async Task<IActionResult> EndMeeting(string id)
         {
