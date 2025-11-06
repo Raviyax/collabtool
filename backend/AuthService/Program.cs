@@ -1,5 +1,6 @@
 ﻿using AuthService.Data;
 using AuthService.Services;
+using AuthService.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -71,6 +72,9 @@ if (app.Environment.IsDevelopment())
 
 // Enable CORS
 app.UseCors("AllowFrontend");
+
+// Enable global exception handling
+app.UseMiddleware<ExceptionMiddleware>();
 
 // Enable authentication and authorization
 app.UseAuthentication();

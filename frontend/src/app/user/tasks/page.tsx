@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useTasks } from "@/hooks/useTasks";
 import { getToken } from "@/lib/auth";
 import UserLayout from "@/components/layout/UserLayout";
 import toast from "react-hot-toast";
 import Card from "@/components/ui/Card";
 import Badge from "@/components/ui/Badge";
+import ProgressBar from "@/components/ui/ProgressBar";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import ErrorMessage from "@/components/common/ErrorMessage";
 import EmptyState from "@/components/common/EmptyState";
@@ -57,13 +58,45 @@ export default function UserTasksPage() {
 
   const handleUpdate = (taskId: string) => {
     window.location.href = `/user/tasks/update/${taskId}`;
-  };
+    };
+
+   const completionPercentage = useMemo(() => {
+        if (!tasks.length) return 0;
+        const completed = tasks.filter(task => normalizeStatus(task.status) === "Completed").length;
+        return Math.round((completed / tasks.length) * 100);
+    }, [tasks]);
+
+   const statusCounts = useMemo(() => {
+        const counts = { Pending: 0, InProgress: 0, Completed: 0 };
+        tasks.forEach(task => {
+            const status = normalizeStatus(task.status);
+            counts[status] = (counts[status] || 0) + 1;
+        });
+        return counts;
+    }, [tasks]);
+
 
   return (
     <UserLayout>
       <div className="p-6">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-2xl font-semibold text-[#172b4d] mb-6">My Tasks</h1>
+
+               {tasks.length > 0 && (
+                      <div className="mb-6">
+                          <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium text-[#172b4d]">
+                                  Completion: {completionPercentage}%
+                              </span>
+                              <div className="flex gap-2 text-xs">
+                                  <Badge variant="default">To Do: {statusCounts.Pending}</Badge>
+                                  <Badge variant="info">In Progress: {statusCounts.InProgress}</Badge>
+                                  <Badge variant="success">Done: {statusCounts.Completed}</Badge>
+                              </div>
+                          </div>
+                          <ProgressBar progress={completionPercentage} />
+                      </div>
+               )}
 
           {error && <ErrorMessage message={error} />}
 

@@ -18,7 +18,7 @@ namespace AuthService.Services
             _jwtService = jwtService;
         }
 
-
+        //Generates a secure random Refresh Token
         private string GenerateRefreshToken()
         {
             var randomBytes = new byte[64];
@@ -27,6 +27,7 @@ namespace AuthService.Services
             return Convert.ToBase64String(randomBytes);
         }
 
+        //Registers a new user
         public async Task<AuthResponseDto?> RegisterAsync(RegisterRequestDto request)
         {
             if (_context.Users.Any(u => u.Email == request.Email))
@@ -68,6 +69,7 @@ namespace AuthService.Services
             };
         }
 
+        //Login an existing user
         public async Task<AuthResponseDto?> LoginAsync(LoginRequestDto request)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
@@ -99,6 +101,7 @@ namespace AuthService.Services
             };
         }
 
+        //Get new Access Token using a valid Refresh Token
         public async Task<AuthResponseDto?> RefreshTokenAsync(string token)
         {
             var existingToken = await _context.RefreshTokens

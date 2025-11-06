@@ -19,6 +19,7 @@ namespace TaskService.Services
             _configuration = configuration;
         }
 
+        // Find projects where CreatedBy == userId
         public async System.Threading.Tasks.Task<IEnumerable<Project>> GetProjectsByUserAsync(string userId)
         {
             var conditions = new List<ScanCondition>
@@ -36,6 +37,7 @@ namespace TaskService.Services
             return createdProjects.Union(memberProjects).Distinct();
         }
 
+        // Loads a single project from DynamoDB using primary key (projectId)
         public async System.Threading.Tasks.Task<Project?> GetProjectByIdAsync(string projectId)
         {
             return await _context.LoadAsync<Project>(projectId);
@@ -58,6 +60,7 @@ namespace TaskService.Services
             return project;
         }
 
+        //Update the Project
         public async System.Threading.Tasks.Task<Project?> UpdateProjectAsync(string projectId, Project project)
         {
             var existing = await _context.LoadAsync<Project>(projectId);
@@ -69,6 +72,7 @@ namespace TaskService.Services
             return existing;
         }
 
+        //Add member to project
         public async System.Threading.Tasks.Task<Project?> AddMemberToProjectAsync(string projectId, string userId)
         {
             var project = await _context.LoadAsync<Project>(projectId);
@@ -79,6 +83,7 @@ namespace TaskService.Services
             return project;
         }
 
+        //Remove member from project
         public async System.Threading.Tasks.Task<Project?> RemoveMemberFromProjectAsync(string projectId, string userId)
         {
             var project = await _context.LoadAsync<Project>(projectId);
@@ -89,6 +94,7 @@ namespace TaskService.Services
             return project;
         }
 
+        //Delete Project
         public async System.Threading.Tasks.Task<bool> DeleteProjectAsync(string projectId)
         {
             var project = await _context.LoadAsync<Project>(projectId);
@@ -98,6 +104,7 @@ namespace TaskService.Services
             return true;
         }
 
+        //Get All Projects
         public async System.Threading.Tasks.Task<IEnumerable<Project>> GetAllProjectsAsync()
         {
             var conditions = new List<ScanCondition>();
