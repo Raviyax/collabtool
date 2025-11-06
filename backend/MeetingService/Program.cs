@@ -2,6 +2,7 @@ using Amazon.ChimeSDKMeetings;
 using Amazon.Extensions.NETCore.Setup;
 using MeetingService.Data;
 using MeetingService.Services;
+using MeetingService.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,8 @@ var app = builder.Build();
 app.UseHttpsRedirection();
 
 app.UseCors();
+
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseAuthorization();
 
