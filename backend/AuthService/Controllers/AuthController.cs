@@ -20,6 +20,7 @@ namespace AuthService.Controllers
             _profileService = profileService;
         }
 
+        //Register new user API
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
         {
@@ -30,6 +31,7 @@ namespace AuthService.Controllers
             return Ok(result);
         }
 
+        //Login API
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
@@ -40,6 +42,7 @@ namespace AuthService.Controllers
             return Ok(result);
         }
 
+        //Get current logged-in user profile
         [HttpGet("me")]
         [Authorize]
         public IActionResult GetCurrentUser()
