@@ -51,7 +51,7 @@ export default function DashboardPage() {
             <DashboardCard
               title="Meetings"
               description="Join or start meetings"
-              href="/meetings"
+              href="#"
               icon="📹"
             />
             <DashboardCard
